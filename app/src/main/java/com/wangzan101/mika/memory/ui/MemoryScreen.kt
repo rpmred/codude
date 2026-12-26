@@ -9,6 +9,9 @@ import com.wangzan101.mika.ui.components.keepsKeyboard
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -103,7 +106,7 @@ fun MemoryDataScreen(
 
 /**
  * 设置 › 数据与隐私 › 记忆:Mika 记住的你。关于你、偏好、做法,最后一行手写一条;点一条改一改、置顶、删除。
- * 没有开关、没有全部清除;办过的任务是 Mika 自己查的,不在这里列。
+ * 提供可选的整理及版本记录、没有全部清除;办过的任务是 Mika 自己查的,不在这里列。
  */
 @Composable
 fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
@@ -119,6 +122,14 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
         }
         if (searching || ui.query.isNotEmpty()) {
             SearchField(ui.query, vm::search, stringResource(R.string.search), Modifier.testTag("memory-search"))
+        }
+        val runtime = (LocalContext.current.applicationContext as MikaApp).memory
+        var tidy by remember { mutableStateOf(runtime.tidyEnabled) }
+        fun toggle(value: Boolean) { runtime.enableTidy(value); tidy = value }
+        GroupCard {
+            ListRow(null, stringResource(R.string.memory_tidy), first = true, onClick = { toggle(!tidy) }) {
+                MikaSwitch(tidy, ::toggle, Modifier.testTag("memory-tidy"))
+            }
         }
         MemoryEntries(vm, ui, MEMORY_KINDS)
     }
@@ -157,6 +168,7 @@ internal fun MemoryEntries(
 ) {
     var editing by remember { mutableStateOf<Row?>(null) }
     var acting by remember { mutableStateOf<Row?>(null) }
+    var history by remember { mutableStateOf<Row?>(null) }
     var adding by remember { mutableStateOf(false) }
 
     val shown = ui.rows.filter { r -> kinds.any { it.first == r.kind } }
@@ -182,10 +194,31 @@ internal fun MemoryEntries(
         }
     }
 
+    history?.snapshot?.let { item ->
+        MikaDialog(
+            onDismissRequest = { history = null },
+            title = { Text(stringResource(R.string.memory_versions)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(item.content)
+                    Text(item.keywords.joinToString())
+                    for (version in item.history) {
+                        Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(version.updatedAt)),
+                            Modifier.padding(top = 16.dp), style = MikaType.Caption)
+                        Text(stringResource(R.string.memory_was, version.content))
+                        Text(version.keywords.joinToString())
+                        TextButton({ vm.restore(item, version); history = null }) { Text(stringResource(R.string.restore)) }
+                    }
+                }
+            },
+            confirmButton = { TextButton({ history = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     acting?.let { r ->
         ActionSheet(
             r.content,
-            listOf(
+            listOfNotNull(
+                r.snapshot?.let { SheetAction(stringResource(R.string.memory_versions)) { history = r } },
                 SheetAction(stringResource(R.string.edit_it)) { editing = r },
                 SheetAction(if (r.pinned) stringResource(R.string.unpin) else stringResource(R.string.pin)) { vm.setPinned(r.id, !r.pinned) },
                 SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.delete(r.id) },

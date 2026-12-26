@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">Dọn từ khóa trùng và giữ tám phiên bản</string>
+    <string name="memory_versions">Lịch sử phiên bản</string>
+</resources>

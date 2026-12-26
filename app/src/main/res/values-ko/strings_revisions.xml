@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">중복 키워드 정리 및 8개 버전 보관</string>
+    <string name="memory_versions">버전 기록</string>
+</resources>

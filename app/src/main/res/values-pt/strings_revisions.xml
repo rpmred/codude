@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">Remover palavras-chave duplicadas e manter oito versões</string>
+    <string name="memory_versions">Histórico de versões</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">重複キーワードを整理し、8 版を保存</string>
+    <string name="memory_versions">変更履歴</string>
+</resources>

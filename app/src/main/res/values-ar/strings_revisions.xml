@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">تنظيف الكلمات المكررة والاحتفاظ بثماني نسخ</string>
+    <string name="memory_versions">سجل التعديلات</string>
+</resources>
