@@ -359,13 +359,16 @@ internal class ModelCaller(
                 if (clock.firstAttemptAt == null) clock.firstAttemptAt = sentAt
                 val mode = if (parallelToolCalls(specs)) kotlin.coroutines.EmptyCoroutineContext else SingleToolCall()
                 suspend fun invokeModel(): ModelReply = withContext(mode) {
+                    tools.runHooks?.fire(HookEvent.beforeModel, using.name)
                     val prompt = promptTransform?.invoke(systemPrompt) ?: systemPrompt
-                    if (onText == null) using.complete(prompt, sent.messages, specs)
+                    val response = if (onText == null) using.complete(prompt, sent.messages, specs)
                     else if (using is StreamingChatModel) using.completeStreaming(prompt, sent.messages, specs, onText)
                     else using.complete(prompt, sent.messages, specs).also { result ->
                         result.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
                             .takeIf(String::isNotEmpty)?.let(onText)
                     }
+                    tools.runHooks?.fire(HookEvent.afterModel, using.name)
+                    response
                 }
                 suspend fun send(): ModelReply =
                     if (currentCoroutineContext()[ConversationMeter] != null && roleOf(using) == ROLE_MAIN)

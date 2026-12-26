@@ -21,7 +21,9 @@ import androidx.compose.ui.res.stringResource
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.trPlural
 import com.wangzan101.mika.plugin.DEFAULT_PERSONA_CONF
-import com.wangzan101.mika.plugin.PluginDisclosure
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.wangzan101.mika.plugin.PluginErrors
 import com.wangzan101.mika.plugin.PluginInstallException
 import com.wangzan101.mika.plugin.PluginInstaller
@@ -59,21 +61,16 @@ fun PluginsScreen(
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var installing by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<Throwable?>(null) }
-    var pendingDisclosure by remember { mutableStateOf<PluginDisclosure?>(null) }
+    var pending by remember { mutableStateOf<PluginInstaller.Review?>(null) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         installing = true
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                installer.install(uri, context.contentResolver)
+                installer.review(uri, context.contentResolver)
             }
-            result.onSuccess { record ->
-                registry.install(record)
-                registry.manifest(record.id)?.disclosure()?.let { d ->
-                    if (d.tools.isNotEmpty() || d.rewritesPrompt) pendingDisclosure = d
-                }
-            }.onFailure { failure = it }
+            result.onSuccess { pending = it }.onFailure { failure = it }
             installing = false
         }
     }
@@ -134,22 +131,46 @@ fun PluginsScreen(
         )
     }
 
-    pendingDisclosure?.let { d ->
-        val promptLine = stringResource(R.string.plugins_disclosure_prompt)
-        val readsLine = stringResource(R.string.plugins_disclosure_reads)
-        MikaDialog(
-            onDismissRequest = { pendingDisclosure = null },
-            title = { Text(stringResource(R.string.plugins_disclosure_title)) },
-            text = {
-                Text(
-                    (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else "") +
-                        (if (d.rewritesPrompt) "• $promptLine\n\n" else "") +
-                        readsLine,
-                )
-            },
-            confirmButton = { TextButton({ pendingDisclosure = null }) { Text(stringResource(R.string.done)) } },
-        )
+    pending?.let { review ->
+        ReviewDialog(review.manifest, review.origin, stringResource(R.string.plugins_install), { pending = null }) {
+            pending = null
+            installing = true
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching { registry.install(review.approve().getOrThrow()) }
+                }
+                failure = result.exceptionOrNull()
+                installing = false
+            }
+        }
     }
+}
+
+@Composable
+private fun ReviewDialog(m: PluginManifest, origin: String, confirm: String, dismiss: () -> Unit, accept: () -> Unit) {
+    val disclosure = m.disclosure()
+    MikaDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(R.string.plugins_disclosure_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(origin)
+                Text("${m.name}  ${m.version}\n${m.id}")
+                m.author?.let { Text(it) }
+                if (m.permissions.isNotEmpty()) Text(m.permissions.joinToString())
+                for (skill in m.skills) Text(skill.name)
+                for ((name, risk) in disclosure.tools) Text("$name ($risk)")
+                if (disclosure.rewritesPrompt) Text(stringResource(R.string.plugins_disclosure_prompt))
+                for (agent in m.agents) Text("${agent.name}  ${agent.role}  ${agent.model.orEmpty()}\n${agent.instructions}")
+                for (hook in m.hooks) Text("${hook.event}  ${hook.script}  required=${hook.required}")
+                for (server in m.mcpServers) Text("MCP  ${server.name}\n${server.url}")
+                if (m.hooks.isNotEmpty() || m.tools.isNotEmpty() || m.promptTransform != null)
+                    Text(stringResource(R.string.plugins_disclosure_reads))
+            }
+        },
+        confirmButton = { TextButton(accept) { Text(confirm) } },
+        dismissButton = { TextButton(dismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -157,7 +178,16 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
     val scope = rememberCoroutineScope()
     var confirmUninstall by remember { mutableStateOf(false) }
     var viewingRules by remember { mutableStateOf(false) }
-    val manifest = remember(record.id) { registry.manifest(record.id) }
+    val manifest = remember(record) { registry.manifest(record.id) }
+    val previous = remember(record) { registry.previous(record.id) }
+    var reverting by remember { mutableStateOf(false) }
+    var rollbackFailed by remember { mutableStateOf(false) }
+    if (reverting && previous != null) {
+        ReviewDialog(previous, record.id, stringResource(R.string.skills_restore_prev), { reverting = false }) {
+            reverting = false
+            scope.launch { rollbackFailed = withContext(Dispatchers.IO) { runCatching { registry.rollback(previous) }.isFailure } }
+        }
+    }
     val hasRules = manifest?.promptTransform != null
     PageScaffold(record.name, onBack) {
         GroupCard {
@@ -167,6 +197,11 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
                 subtitle = record.description?.takeIf { it.isNotBlank() },
                 first = true,
             )
+            record.origin?.let { ListRow(null, it) }
+            previous?.let { old ->
+                ListRow(null, stringResource(R.string.skills_restore_prev), old.version, onClick = { reverting = true })
+            }
+            if (rollbackFailed) Text(stringResource(R.string.swarm_error))
             ListRow(null, stringResource(R.string.plugins_enabled)) {
                 MikaSwitch(record.enabled, { on ->
                     scope.launch(Dispatchers.IO) { registry.setEnabled(record.id, on) }

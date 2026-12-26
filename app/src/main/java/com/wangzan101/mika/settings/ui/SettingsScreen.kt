@@ -780,6 +780,8 @@ fun AdvancedSettingsContent(
             }
         }
         val flags = FeatureFlags.get(LocalContext.current)
+        var checks by remember(flags) { mutableStateOf(flags.sourceChecks()) }
+        fun checkSources(value: Boolean) { flags.setSourceChecks(value); checks = value }
         var background by remember(flags) { mutableStateOf(flags.backgroundAgents()) }
         fun setBackground(enabled: Boolean) {
             flags.setBackgroundAgents(enabled)
@@ -792,6 +794,9 @@ fun AdvancedSettingsContent(
             ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
                 first = take(), onClick = { setBackground(!background) }) {
                 MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.check_sources), first = take(), onClick = { checkSources(!checks) }) {
+                MikaSwitch(checks, ::checkSources, Modifier.testTag("check-sources"))
             }
             ListRow(null, stringResource(R.string.sources_title), first = take(), onClick = { sources = true }) {
                 RowChevron()

@@ -1,0 +1,3 @@
+<resources>
+    <string name="check_sources">阻止外部操作使用本次聊天请求中未提供的文字</string>
+</resources>

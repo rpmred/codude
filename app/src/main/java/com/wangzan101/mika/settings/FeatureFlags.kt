@@ -132,6 +132,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun localSwarm() = prefs.getBoolean("local_swarm", false)
     fun setLocalSwarm(on: Boolean) { prefs.edit().putBoolean("local_swarm", on).apply() }
 
+    fun sourceChecks() = prefs.getBoolean("source_checks", false)
+    fun setSourceChecks(on: Boolean) { prefs.edit().putBoolean("source_checks", on).apply() }
+
     fun backgroundAgents() = prefs.getBoolean("background_agents", false)
     fun setBackgroundAgents(on: Boolean) { prefs.edit().putBoolean("background_agents", on).apply() }
 

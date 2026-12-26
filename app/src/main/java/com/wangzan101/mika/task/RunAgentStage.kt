@@ -81,6 +81,9 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val runSpec = pr.runSpec
     val promptHook = t.promptHook
     val tools = t.tools
+    val checks = com.wangzan101.mika.settings.FeatureFlags.get(service).sourceChecks()
+    tools.runHooks = (service.application as MikaApp).plugins.runHooks(
+        if (!checks) null else if (provenance.origin == com.wangzan101.mika.core.run.RunOrigin.Ui) goal else "")
 
     // 开局的小应用索引(设计稿 §10.2):用户在场的来源列全部、数据来源的 Run 只列它自己那个;绑定了小应用的对话后面接它的名片。
     // 定时、条件检查不给(子任务的循环在 RunToolStage 里另建,也不给);读不出来就当没有,不挡任务

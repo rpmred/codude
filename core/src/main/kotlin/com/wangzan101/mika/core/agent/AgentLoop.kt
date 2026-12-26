@@ -292,7 +292,12 @@ class AgentLoop(
         lastEnd = null
         handsOn = false
         try {
-            end = runLoop(task, priorTurns, inbox)
+            end = try {
+                tools.runHooks?.fire(HookEvent.beforeSession)
+                runLoop(task, priorTurns, inbox).also { tools.runHooks?.fire(HookEvent.afterSession) }
+            } catch (e: HookBlocked) {
+                TaskState.Failed(e.message.orEmpty(), FailKind.Guard)
+            }
             lastEnd = end
             return end
         } catch (e: CancellationException) {

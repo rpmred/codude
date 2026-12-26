@@ -869,3 +869,5 @@ REST 和长连接都经 `NetProxy`。
 - LocalSources 每次从当前来源生成查询结果，SourceSearch 对接代理记录、协作记录、工作区和 Android 文件选择器。PythonDiagnostics 与内置的 Python 语法服务通过 stdio 交换 LSP 消息。
 
 - TriggerDefinition.conversationFor 从时段键计算本次执行的对话编号。TriggerSpec 和计划编辑器保存开关，派发、重启与未确认记录走同一路径。
+
+- PluginInstaller.Review 固定归档，确认后发布。PluginRegistry 提供任务级 MCP 配置、角色和钩子，不复制到用户自己的注册项中。RunHooks 连接 AgentLoop、ModelCaller 和 ToolDispatcher，前置阻断，后置出错停止后续动作。

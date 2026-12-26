@@ -75,6 +75,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             resources,
             com.wangzan101.mika.mcp.ConversationMcpResultStore(SandboxDirs(service), workspaceKey),
             workspaceKey.wire,
+            plugins = (service.application as MikaApp).plugins.servers(),
         )
         // 连接失败、超过总时限没连上的只在任务卡片上提示一句,不打断任务;详情在设置页的健康状态里
         mcpConnections?.failures?.takeIf { it.isNotEmpty() }?.let { failures ->
@@ -141,6 +142,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 webSearch = searchSettings.service(), webFetch = searchSettings.fetch(),
                 miniapps = miniApps)
             childTools.manualControl = manualControl
+            childTools.runHooks = app.plugins.runHooks(
+                if (com.wangzan101.mika.settings.FeatureFlags.get(service).sourceChecks()) "" else null)
             AgentLoop(childModel, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
                 // 子任务跟着询问 / 自主;询问时它也过关卡,子任务里花钱的一步一律不做
                 confirmations = runApproval.gate(), approvals = runApproval, autonomous = runApproval.startedAutonomous,
@@ -242,6 +245,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             runSpec, inbox, childRunner, kotlinx.coroutines.CoroutineScope(side.coroutineContext + a.tally),
             app.childRuns, app.agentSlots, childModels.keys,
         ).apply {
+            pluginDefinitions = app.plugins::agentDefinitions
             if (swarm) withSwarm(app.swarms.store, app.swarms.defaults(), background, app.swarms::attach)
         } else childRunner,
         // 用户要求时写下或改写个人技能(和自学收下的放在同一处,设置里立刻能看到)

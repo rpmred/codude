@@ -87,7 +87,8 @@ class AgentSession(
     }
 
     internal fun nameOf(id: String) = ledger.profile(id)?.name
-    fun definitions() = ledger.definitions(parent.threadId)
+    var pluginDefinitions: () -> List<AgentDefinition> = { emptyList() }
+    fun definitions() = (ledger.definitions(parent.threadId) + pluginDefinitions()).distinctBy { it.name }
     fun children() = ledger.children(owner)
     fun define(profile: AgentDefinition) {
         validate(profile)

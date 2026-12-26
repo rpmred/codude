@@ -1,6 +1,11 @@
 package com.wangzan101.mika.plugin
 
 import com.wangzan101.mika.BuildConfig
+import com.wangzan101.mika.core.agent.*
+import com.wangzan101.mika.core.tool.ScriptRunner
+import com.wangzan101.mika.settings.McpServerConfig
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import com.wangzan101.mika.core.tool.PluginToolSpec
 import com.wangzan101.mika.core.learn.skills.PluginSkills
 import com.wangzan101.mika.core.tool.Risk
@@ -47,6 +52,36 @@ class PluginRegistry(
     fun skillsSnapshot(): PluginSkills = skills.snapshot()
 
     fun enabledPlugins(): List<PluginRecord> = _plugins.value.filter { it.enabled }
+
+    private fun reviewed() = enabledPlugins().filter { it.reviewed }.map { record ->
+        checkNotNull(manifest(record.id)).also {
+            check(it.id == record.id && it.version == record.version && it.validate(appVersion).isEmpty())
+        }
+    }
+
+    fun agentDefinitions() = reviewed().flatMap { m ->
+        m.agents.map { it.copy(name = "${m.id}/${it.name}") }
+    }
+
+    fun servers() = reviewed().flatMap { m ->
+        m.mcpServers.map { McpServerConfig(id = "plugin/${m.id}/${it.name}", name = "${m.id}/${it.name}", url = it.url) }
+    }
+
+    fun runHooks(ownerText: String?, runner: ScriptRunner = PluginScriptRunner()): RunHooks? {
+        val checks = ownerText?.let { SourceChecks(it) }
+        val rules = reviewed().flatMap { m ->
+            m.hooks.map { declaration ->
+                Hook(declaration.event, declaration.required) { name ->
+                    val dir = checkNotNull(pluginDir(m.id))
+                    check(record(m.id)?.enabled == true && manifest(m.id) == m)
+                    val input = buildJsonObject { put("event", declaration.event.name); put("name", name) }
+                    val result = runner.runStdin(File(dir, declaration.script), input.toString(), emptyMap(), 3000)
+                    !result.timedOut && result.exitCode == 0
+                }
+            }
+        }
+        return if (checks == null && rules.isEmpty()) null else RunHooks(rules, checks)
+    }
 
     fun record(id: String): PluginRecord? = _plugins.value.firstOrNull { it.id == id }
 
@@ -104,6 +139,8 @@ class PluginRegistry(
                 skillNames = manifest.skills.map { it.name },
                 description = manifest.description,
                 permissions = manifest.permissions,
+                origin = old?.origin,
+                reviewed = old?.reviewed == true && old.version == manifest.version,
             )
         }
         val next = found.sortedBy { it.name.lowercase() }
@@ -134,10 +171,35 @@ class PluginRegistry(
         if (!PluginManifest.ID.matches(id)) return@synchronized false
         val next = _plugins.value.filter { it.id != id }
         if (next.size == _plugins.value.size) return@synchronized false
-        File(root, id).deleteRecursively()
+        val backup = File(root, "$TRASH/previous/$id")
+        if (backup.exists() && !backup.deleteRecursively()) return@synchronized false
+        val dir = File(root, id)
+        if (dir.exists() && !dir.deleteRecursively()) return@synchronized false
         _plugins.value = next
         writeRegistry(next)
         true
+    }
+
+    fun previous(id: String): PluginManifest? {
+        if (!PluginManifest.ID.matches(id)) return null
+        return runCatching { PluginManifest.parse(File(root, "$TRASH/previous/$id/manifest.json").readText()) }
+            .getOrNull()?.takeIf { it.id == id && it.validate(appVersion).isEmpty() }
+    }
+
+    fun rollback(expected: PluginManifest) = synchronized(lock) {
+        val id = expected.id
+        check(previous(id) == expected)
+        val current = checkNotNull(pluginDir(id))
+        val prior = File(root, "$TRASH/previous/$id")
+        val removed = File(root, "$TRASH/${java.util.UUID.randomUUID()}")
+        check(current.renameTo(removed))
+        if (!prior.renameTo(current)) {
+            check(removed.renameTo(current))
+            error("rollback failed")
+        }
+        removed.deleteRecursively()
+        reload()
+        install(checkNotNull(record(id)).copy(origin = null, reviewed = true))
     }
 
     fun pluginDir(id: String): File? =

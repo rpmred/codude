@@ -22,6 +22,9 @@ data class PluginManifest(
     val pages: List<PluginPageDecl> = emptyList(),
     val settings: List<PluginSettingDecl> = emptyList(),
     val promptTransform: String? = null,
+    val agents: List<com.wangzan101.mika.core.agents.AgentDefinition> = emptyList(),
+    val hooks: List<PluginHook> = emptyList(),
+    val mcpServers: List<PluginServer> = emptyList(),
 ) {
     /**
      * 校验 manifest;返回问题编码(空表示通过)。P1a 的 fail closed:只接受只带技能的插件,
@@ -45,6 +48,18 @@ data class PluginManifest(
             if (!toolNames.add(t.name)) add(ERR_TOOL)
         }
         if (promptTransform != null && !validScriptPath(promptTransform)) add(ERR_INVALID_PROMPT_TRANSFORM)
+        if (agents.size > 16 || hooks.size > 12 || mcpServers.size > 4) add(ERR_TOOL)
+        if (agents.distinctBy { it.name }.size != agents.size || agents.any {
+                !SKILL_NAME.matches(it.name) || id.length + it.name.length > 63 ||
+                    it.role.isBlank() || it.instructions.isBlank() || it.instructions.length > 4000
+            }) add(ERR_TOOL)
+        for (hook in hooks) if (!validScriptPath(hook.script) || "run-scripts" !in permissions) add(ERR_SCRIPT_NOT_SH)
+        if (mcpServers.distinctBy { it.name }.size != mcpServers.size) add(ERR_TOOL)
+        for (server in mcpServers) {
+            val url = runCatching { java.net.URI(server.url) }.getOrNull()
+            if (!SKILL_NAME.matches(server.name) || url?.scheme != "https" || url.host.isNullOrBlank() ||
+                url.userInfo != null || url.query != null || url.fragment != null) add(ERR_TOOL)
+        }
         val seen = mutableSetOf<String>()
         for (s in skills) {
             if (!SKILL_NAME.matches(s.name) || !seen.add(s.name)) add(ERR_SKILL)
@@ -84,6 +99,12 @@ data class PluginManifest(
 }
 
 @Serializable
+data class PluginHook(val event: com.wangzan101.mika.core.agent.HookEvent, val script: String, val required: Boolean = true)
+
+@Serializable
+data class PluginServer(val name: String, val url: String)
+
+@Serializable
 data class PluginToolDecl(
     val name: String = "",
     val description: String = "",
@@ -115,6 +136,8 @@ data class PluginRecord(
     val skillNames: List<String> = emptyList(),
     val description: String? = null,
     val permissions: List<String> = emptyList(),
+    val origin: String? = null,
+    val reviewed: Boolean = false,
 )
 
 /** 语义化版本的解析与比较(只用于 `minApp`)。 */
