@@ -873,3 +873,5 @@ REST 和长连接都经 `NetProxy`。
 - PluginInstaller.Review 固定归档，确认后发布。PluginRegistry 提供任务级 MCP 配置、角色和钩子，不复制到用户自己的注册项中。RunHooks 连接 AgentLoop、ModelCaller 和 ToolDispatcher，前置阻断，后置出错停止后续动作。
 
 - Helpers 以独立模型会话回答旁问。HelperJobs 单独保存机主新建的后台命令，复用 SandboxJobs 的输出泵和关停流程。项目规则由 SkillDiscovery.projectRules 解析。
+
+- SwarmContractTest 在真实 TLS 与数据库上模拟多个端。原设备租约失效返回 409，改派后原设备写入返回 403。

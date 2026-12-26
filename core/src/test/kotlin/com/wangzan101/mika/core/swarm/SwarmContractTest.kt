@@ -5,6 +5,7 @@ import com.wangzan101.mika.core.model.Usage
 import com.wangzan101.mika.core.testing.answerReply
 import com.wangzan101.mika.core.miniapp.JdbcSqlDb
 import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.Assert.*
@@ -45,6 +46,7 @@ class SwarmContractTest {
         val url = root.resolve("url").readText().trim().toHttpUrl()
         val owner = RemoteSwarmStore(url, auth.getValue("key"), client)
         contract(owner, auth.getValue("node"))
+        distributedTask(owner, auth.getValue("node"), url, client)
 
         val id = UUID.randomUUID().toString()
         owner.create(id, "distributed", "lead")
@@ -114,6 +116,118 @@ class SwarmContractTest {
         assertEquals(403, assertThrows(SwarmHttpError::class.java) {
             RemoteSwarmStore(url, first.key, client).read(id, 0)
         }.status)
+    }
+
+    /** Exercise real leases against server time. Clients here stand in for physical devices. */
+    private suspend fun distributedTask(owner: RemoteSwarmStore, ownerNode: String, url: okhttp3.HttpUrl,
+                                        tls: OkHttpClient) = coroutineScope {
+        val id = UUID.randomUUID().toString()
+        val limits = Limits(4, 8, 200)
+        owner.create(id, "Combine the phone and computer readings", "lead", limits)
+        fun pair(kind: String) = RemoteSwarmStore.pair(url, id, owner.invite(id, "lead"), "test", kind, tls)
+        val phone = pair("phone")
+        val pc = pair("computer")
+        val desktop = RemoteSwarmStore(url, pc.key, tls)
+        val mobile = RemoteSwarmStore(url, phone.key, tls)
+        val book = folder.newFile()
+        val count = kotlin.random.Random.nextInt(20, 500)
+        book.writeText("a\n".repeat(count))
+        val privateNote = UUID.randomUUID().toString().substringBefore('-')
+        owner.add(id, "lead", listOf(
+            MemberSpec("pc", "count lines", pc.node),
+            MemberSpec("mobile", "read private note", phone.node),
+            MemberSpec("check", "verify results", ownerNode, MemberRole.verifier)))
+        val coordinator = RemoteWorker(owner, ownerNode)
+        val computer = RemoteWorker(desktop, pc.node)
+        assertTrue(computer.runNext(id) {
+            WorkerTurn("lines=${book.useLines { it.count() }}", "test", 4, 3)
+        })
+        assertTrue(book.delete())
+        owner.post(id, Post("lead", "again", PostKind.decision, "@pc report your saved finding"))
+        // Computer loses its connection after acquiring the next turn. No more heartbeats.
+        val oldEpoch = desktop.call(id, "acquire") { put("actor", "pc") }.getValue("epoch").jsonPrimitive.long
+        val entered = CompletableDeferred<Unit>()
+        val killed = launch {
+            RemoteWorker(mobile, phone.node).runNext(id) {
+                entered.complete(Unit)
+                awaitCancellation()
+            }
+        }
+        withTimeout(10000) { entered.await() }
+        fun working() = owner.members(id).count { it.phase == MemberPhase.working }
+        assertEquals(2, working())
+        owner.resize(id, "lead", limits.copy(working = 1))
+        assertEquals(2, working())
+        assertFalse(coordinator.runNext(id) { error("admitted above the reduced limit") })
+        killed.cancelAndJoin()
+        owner.control(id, "lead", "check", true)
+        owner.add(id, "lead", listOf(MemberSpec("replacement", "verify the combined answer", ownerNode, MemberRole.verifier)))
+        withTimeout(45000) {
+            while (working() != 0) delay(500)
+        }
+        fun staleCommit() = assertThrows(SwarmHttpError::class.java) {
+            desktop.call(id, "save") {
+                put("actor", "pc"); put("epoch", oldEpoch); put("turn", 2)
+                put("body", "stale"); put("model", "test"); put("input", 9); put("output", 7)
+            }
+        }.status
+        assertEquals(409, staleCommit())
+        owner.reassign(id, "lead", "pc", ownerNode)
+        val resumed = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val takeover = async {
+            coordinator.runNext(id) { input ->
+                assertEquals("pc", input.member.spec.name)
+                val saved = Regex("lines=([0-9]+)").find(checkNotNull(input.checkpoint))!!.groupValues[1]
+                resumed.complete(Unit)
+                release.await()
+                WorkerTurn("confirmed=$saved", "test", 8, 2)
+            }
+        }
+        withTimeout(10000) { resumed.await() }
+        assertEquals(1, working())
+        assertEquals(403, staleCommit())
+        owner.resize(id, "lead", limits)
+        val lost = java.util.concurrent.atomic.AtomicBoolean(false)
+        val flaky = tls.newBuilder().addInterceptor { chain ->
+            val request = chain.request()
+            val response = chain.proceed(request)
+            val payload = okio.Buffer().apply { request.body?.writeTo(this) }.readUtf8()
+            if (payload.contains("\"op\":\"save\"") && lost.compareAndSet(false, true)) {
+                response.close()
+                throw java.io.IOException("post committed, reply lost")
+            }
+            response
+        }.build()
+        val restarted = RemoteWorker(RemoteSwarmStore(url, phone.key, flaky), phone.node)
+        assertTrue(restarted.runNext(id) {
+            assertEquals(2, working())
+            WorkerTurn("note=$privateNote", "test", 4, 5)
+        })
+        assertTrue(lost.get())
+        release.complete(Unit)
+        assertTrue(takeover.await())
+        assertFalse(computer.runNext(id) { error("stale worker got the task") })
+        assertTrue(coordinator.coordinate(id) { input ->
+            val data = input.messages.joinToString()
+            val note = Regex("note=([a-f0-9]+)").find(data)!!.groupValues[1]
+            val lines = Regex("confirmed=([0-9]+)").find(data)!!.groupValues[1]
+            WorkerTurn("combined $note/$lines", "test", 15, 2)
+        })
+        assertTrue(coordinator.runNext(id) { input ->
+            assertEquals("replacement", input.member.spec.name)
+            val data = input.messages.joinToString()
+            assertTrue(data.contains("lines=$count") && data.contains("note=$privateNote"))
+            assertTrue(data.contains("combined $privateNote/$count"))
+            WorkerTurn("verified", "test", 22, 1, PostKind.review)
+        })
+        val log = mobile.read(id, 0)
+        assertEquals((1L..6L).toList(), log.map { it.seq })
+        assertEquals("verified", log.last().post.body)
+        assertEquals(66L, owner.snapshot(id).used)
+        assertEquals(owner.snapshot(id), mobile.snapshot(id))
+        assertEquals(log, desktop.read(id, 0))
+        assertEquals(0, working())
     }
 
     private suspend fun contract(store: SwarmStore, node: String) = coroutineScope {
