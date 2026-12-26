@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">ارث‌بری پرونده‌ها به جز اجرای موازی</string>
+    <string name="files_shared">همهٔ کارهای فرعی اصل را ویرایش کنند</string>
+    <string name="files_separate">بازبینی هر نسخه پیش از ادغام</string>
+</resources>

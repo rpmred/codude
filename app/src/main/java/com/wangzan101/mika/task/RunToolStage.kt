@@ -124,7 +124,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         create = { childSpec, childResources ->
             val selected = childSpec.workerModel ?: if (background) app.childRuns.profile(childSpec.id.value)?.model else null
             val childModel = selected?.let { childModels.getValue(it) } ?: model
-            val childWorkspace = childSpec.outputWorkspace(workspaceKey)
+            val childWorkspace = app.alternatives.workspace(workspaceKey, childSpec)
             val childWeb = if (childSpec.parallelChild) {
                 WebStack.childPort(service, childSpec.id.value, metrics.widthPixels, metrics.heightPixels,
                     metrics.densityDpi, childResources, env.evalHooks.webAssetLoaders)

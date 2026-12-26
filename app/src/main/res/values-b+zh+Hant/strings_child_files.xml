@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">單個子任務沿用原檔案，並行時分開</string>
+    <string name="files_shared">所有子任務直接修改原工作區</string>
+    <string name="files_separate">每個子任務使用副本，檢查後再合併</string>
+</resources>

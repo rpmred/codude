@@ -16,14 +16,19 @@ class WorkspaceBranch(
     private val gate: WorkspaceFileGate,
     private val tree: SandboxTree,
     private val maxBytes: Long,
+    /** Optional host-selected fresh workspace for a child using the regular sandbox tools. */
+    private val checkout: File? = null,
 ) {
     private val baseline = privateRoot.resolve("base")
-    private val candidate = privateRoot.resolve("candidate")
+    private val candidate = checkout ?: privateRoot.resolve("candidate")
 
     init {
         require(source.absoluteFile.toPath().normalize().let { original ->
             val branch = privateRoot.absoluteFile.toPath().normalize()
-            !branch.startsWith(original) && !original.startsWith(branch)
+            val work = candidate.absoluteFile.toPath().normalize()
+            !branch.startsWith(original) && !original.startsWith(branch) &&
+                !work.startsWith(original) && !original.startsWith(work) &&
+                (checkout == null || (!work.startsWith(branch) && !branch.startsWith(work)))
         })
     }
 
@@ -59,13 +64,16 @@ class WorkspaceBranch(
     suspend fun fork() = exclusive {
         val original = capture(source)
         require(privateRoot.mkdir()) { "branch already exists" }
+        var created = false
         try {
             for (folder in listOf(baseline, candidate)) {
                 check(folder.mkdir())
+                if (folder == checkout) created = true
                 write(folder, WorkspaceImage(emptyMap()), original)
             }
             gate.replace(privateRoot, "ready", byteArrayOf(1))
         } catch (e: Exception) {
+            if (created) gate.deleteTree(candidate.parentFile!!, candidate.name)
             gate.deleteTree(privateRoot.parentFile!!, privateRoot.name)
             throw e
         }
@@ -74,7 +82,7 @@ class WorkspaceBranch(
     private fun ready() {
         check(gate.stat(privateRoot, "ready")?.kind == FdStat.Kind.FILE)
         check(gate.stat(privateRoot, "base")?.kind == FdStat.Kind.DIR)
-        check(gate.stat(privateRoot, "candidate")?.kind == FdStat.Kind.DIR)
+        check(gate.stat(candidate.parentFile!!, candidate.name)?.kind == FdStat.Kind.DIR)
     }
 
     suspend fun checkpoint(step: Int) = local {
@@ -102,17 +110,24 @@ class WorkspaceBranch(
         capture(baseline).changed(capture(candidate))
     }
 
+    private fun removeCopy() {
+        if (checkout != null && gate.stat(checkout.parentFile!!, checkout.name) != null)
+            gate.deleteTree(checkout.parentFile!!, checkout.name)
+        gate.deleteTree(privateRoot.parentFile!!, privateRoot.name)
+    }
+
     suspend fun resolve(choice: MergeChoice): MergeResult = exclusive {
-        ready()
         if (choice == MergeChoice.Discard) {
-            gate.deleteTree(privateRoot.parentFile!!, privateRoot.name)
+            check(gate.stat(privateRoot, "ready")?.kind == FdStat.Kind.FILE)
+            removeCopy()
             return@exclusive MergeResult(true, emptySet(), emptySet())
         }
+        ready()
         val current = capture(source)
         val (result, updated) = BranchMerge(capture(baseline), capture(candidate)).plan(current, choice)
         if (result.applied) {
             write(source, current, updated)
-            gate.deleteTree(privateRoot.parentFile!!, privateRoot.name)
+            removeCopy()
         }
         result
     }

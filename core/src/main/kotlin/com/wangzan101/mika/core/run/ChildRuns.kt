@@ -31,7 +31,7 @@ fun interface ChildRunHost { suspend fun spawn(spec: RunSpec, format: String?): 
 
 /** 子 Run 先保存结论预览再交给父 Run；父 Run 消失时保留 Unknown 记录，不自动重跑。 */
 class ChildAgentRunner(
-    private val create: (RunSpec, ResourceScope) -> AgentLoop,
+    private val create: suspend (RunSpec, ResourceScope) -> AgentLoop,
     private val store: ChildRunStore,
     private val ownerAlive: (RunId) -> Boolean = { true },
     private val clock: () -> Long = System::currentTimeMillis,

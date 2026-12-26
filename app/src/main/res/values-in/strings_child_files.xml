@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Warisi berkas kecuali saat paralel</string>
+    <string name="files_shared">Semua subtugas mengedit berkas asli</string>
+    <string name="files_separate">Tinjau setiap salinan sebelum digabung</string>
+</resources>

@@ -17,6 +17,33 @@ class WorkspaceBranchTest {
     private val tree = SandboxTree()
     private fun branch(sys: FdSys = NioFdSys) = WorkspaceBranch(source, branchDir, WorkspaceFileGate(sys), tree, 1024)
 
+    @Test fun childWorkspaceIsSeparateUntilResolutionAndNeverOverwritesAnExistingDirectory() = runBlocking {
+        source.mkdir()
+        original.writeText("before")
+        val workspace = folder.root.resolve("child")
+        fun child() = WorkspaceBranch(source, branchDir, WorkspaceFileGate(NioFdSys), tree, 1024, workspace)
+        workspace.mkdir()
+        val path = workspace.resolve("original")
+        path.writeText("existing")
+        assertTrue(runCatching { child().fork() }.isFailure)
+        assertEquals("existing", path.readText())
+        assertTrue(workspace.deleteRecursively())
+        child().fork()
+        assertEquals("before", path.readText())
+        path.writeText("proposal")
+        assertEquals("before", original.readText())
+        assertEquals(setOf("original"), child().changes())
+        assertTrue(child().resolve(MergeChoice.Safe).applied)
+        assertEquals("proposal", original.readText())
+        assertFalse(workspace.exists())
+        child().fork()
+        path.writeText("x".repeat(1025))
+        assertTrue(runCatching { child().changes() }.isFailure)
+        assertTrue(child().resolve(MergeChoice.Discard).applied)
+        assertEquals("proposal", original.readText())
+        assertFalse(workspace.exists())
+    }
+
     @Test fun forkRewindAndConcurrentOwnerEditsSurviveRestart() = runBlocking {
         source.mkdir()
         original.writeText("before")

@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Herdar arquivos exceto em paralelo</string>
+    <string name="files_shared">Todas as subtarefas editam o original</string>
+    <string name="files_separate">Revisar a cópia de cada subtarefa antes de mesclar</string>
+</resources>

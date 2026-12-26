@@ -23,6 +23,7 @@ internal fun AlternativesScreen(back: () -> Unit) {
     val controller = app.alternatives
     val scope = rememberCoroutineScope()
     var enabled by remember { mutableStateOf(controller.enabled) }
+    var mode by remember { mutableStateOf(controller.childFiles) }
     var choices by remember { mutableStateOf(emptyList<WorkspaceUsage>()) }
     var selected by remember { mutableStateOf<String?>(null) }
     var pending by remember { mutableStateOf(emptyList<Alternatives.Pending>()) }
@@ -64,6 +65,14 @@ internal fun AlternativesScreen(back: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.arms_intro), Modifier.weight(1f))
                 MikaSwitch(enabled, { enabled = it; controller.enable(it) }, Modifier.testTag("arms-enable"), enabled = !busy)
+            }
+            if (enabled) {
+                val modes = mapOf(Alternatives.ChildFiles.Automatic to R.string.files_auto,
+                    Alternatives.ChildFiles.Shared to R.string.files_shared, Alternatives.ChildFiles.Separate to R.string.files_separate)
+                for ((option, label) in modes) Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(mode == option, { mode = option; controller.childFiles = option }, enabled = !busy)
+                    Text(stringResource(label))
+                }
             }
             if (failed) Text(stringResource(R.string.swarm_error), color = MaterialTheme.colorScheme.error)
             if (busy) Text(stringResource(R.string.task_running))
