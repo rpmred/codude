@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">مراجعة جماعية</string>
+    <string name="teams_intro">تستخدم النماذج المضبوطة موادك للصياغة والمراجعة. تستهلك كل مرحلة رموزًا.</string>
+    <string name="teams_code">مراجعة الكود</string>
+    <string name="teams_light">مراجعة سريعة للكود</string>
+    <string name="teams_document">مراجعة المستند</string>
+    <string name="teams_research">توليف الأبحاث</string>
+    <string name="teams_errands">تخطيط مهام الهاتف</string>
+    <string name="teams_approved">اعتُمد الإصدار الحالي</string>
+</resources>

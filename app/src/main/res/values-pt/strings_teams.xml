@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Revisão em equipe</string>
+    <string name="teams_intro">Seus modelos redigem e verificam o material fornecido. Cada etapa consome tokens.</string>
+    <string name="teams_code">Revisão de código</string>
+    <string name="teams_light">Revisão leve de código</string>
+    <string name="teams_document">Revisão de documentos</string>
+    <string name="teams_research">Síntese de pesquisa</string>
+    <string name="teams_errands">Planejar tarefas no celular</string>
+    <string name="teams_approved">Versão atual aprovada</string>
+</resources>

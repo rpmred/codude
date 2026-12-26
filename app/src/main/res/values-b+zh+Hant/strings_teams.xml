@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">團隊評審</string>
+    <string name="teams_intro">使用設定的模型依你提供的資料起草和查核。各階段都會消耗權杖。</string>
+    <string name="teams_code">程式碼審查</string>
+    <string name="teams_light">輕量程式碼審查</string>
+    <string name="teams_document">文件審查</string>
+    <string name="teams_research">研究綜合</string>
+    <string name="teams_errands">手機辦事規劃</string>
+    <string name="teams_approved">目前版本已核准</string>
+</resources>

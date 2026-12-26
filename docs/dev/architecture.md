@@ -859,3 +859,5 @@ REST 和长连接都经 `NetProxy`。
 - 比较方案由 Alternatives 创建受限副本。WorkspaceBranch 通过 WorkspaceFileGate 读取普通文件，写回前持有 SandboxTree 独占锁。BestOf 使用独立工具清单，模型无法决定合并。
 
 - WorkflowJournal 用 SQLite 保存审批和步骤。WorkflowRunner 把核心回调接到 AndroidSandbox 的临时桥上。审批、脚本和回答都在 noBackupFilesDir。
+
+- TeamCoordinator 按 TeamPlan 执行。TeamJournal 将任务、交接内容、失败次数、用量和审批版本作为同一状态写入本机 SQLite，按旧状态比较并更新。

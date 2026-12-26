@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Tinjauan tim</string>
+    <string name="teams_intro">Model Anda menyusun dan memeriksa draf dari materi yang diberikan. Setiap tahap memakai token.</string>
+    <string name="teams_code">Tinjauan kode</string>
+    <string name="teams_light">Tinjauan kode ringan</string>
+    <string name="teams_document">Tinjauan dokumen</string>
+    <string name="teams_research">Sintesis riset</string>
+    <string name="teams_errands">Rencana tugas ponsel</string>
+    <string name="teams_approved">Revisi saat ini disetujui</string>
+</resources>

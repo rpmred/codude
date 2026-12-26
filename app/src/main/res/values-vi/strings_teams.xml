@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Đánh giá nhóm</string>
+    <string name="teams_intro">Mô hình đã cấu hình soạn và kiểm tra bản thảo từ tài liệu bạn cung cấp. Mỗi bước sử dụng token.</string>
+    <string name="teams_code">Đánh giá mã</string>
+    <string name="teams_light">Đánh giá mã nhanh</string>
+    <string name="teams_document">Đánh giá tài liệu</string>
+    <string name="teams_research">Tổng hợp nghiên cứu</string>
+    <string name="teams_errands">Lên kế hoạch trên điện thoại</string>
+    <string name="teams_approved">Đã duyệt phiên bản hiện tại</string>
+</resources>

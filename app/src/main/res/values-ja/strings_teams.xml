@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">チームレビュー</string>
+    <string name="teams_intro">設定済みのモデルが提供された資料を基に下書きと確認を行います。各段階でトークンを消費します。</string>
+    <string name="teams_code">コードレビュー</string>
+    <string name="teams_light">簡易コードレビュー</string>
+    <string name="teams_document">文書レビュー</string>
+    <string name="teams_research">調査の統合</string>
+    <string name="teams_errands">スマートフォン作業の計画</string>
+    <string name="teams_approved">現在の版は承認済み</string>
+</resources>

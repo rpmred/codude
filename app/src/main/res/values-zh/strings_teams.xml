@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">团队评审</string>
+    <string name="teams_intro">使用配置的模型根据你提供的材料起草和核查。各阶段都会消耗令牌。</string>
+    <string name="teams_code">代码评审</string>
+    <string name="teams_light">轻量代码评审</string>
+    <string name="teams_document">文档评审</string>
+    <string name="teams_research">研究综合</string>
+    <string name="teams_errands">手机办事规划</string>
+    <string name="teams_approved">当前版本已批准</string>
+</resources>

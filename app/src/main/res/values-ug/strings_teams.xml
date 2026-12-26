@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">گۇرۇپپا تەكشۈرۈشى</string>
+    <string name="teams_intro">تەڭشەلگەن مودېللار سىز بەرگەن ماتېرىيالغا ئاساسەن يېزىپ تەكشۈرىدۇ. ھەر باسقۇچ توكېن ئىشلىتىدۇ.</string>
+    <string name="teams_code">كود تەكشۈرۈش</string>
+    <string name="teams_light">يېنىك كود تەكشۈرۈش</string>
+    <string name="teams_document">ھۆججەت تەكشۈرۈش</string>
+    <string name="teams_research">تەتقىقات خۇلاسىسى</string>
+    <string name="teams_errands">تېلېفون ئىشلىرىنى پىلانلاش</string>
+    <string name="teams_approved">نۆۋەتتىكى نەشرى تەستىقلاندى</string>
+</resources>
