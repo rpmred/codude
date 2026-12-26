@@ -1,0 +1,3 @@
+<resources>
+    <string name="swarm_fork">Start a member with this chat’s previous messages</string>
+</resources>

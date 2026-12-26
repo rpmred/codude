@@ -848,6 +848,8 @@ REST 和长连接都经 `NetProxy`。
   排除:密钥库加密的秘密(换机解不开)、通知原文、通话录音、沙箱、语音包、文件库附件、WebView 数据;云备份另不带 `runs/`(大小上限)。
 - **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。
 
+## 多代理执行与扩展
+
 共享协作存储通过 `RemoteSwarmStore` 连接 `companions/swarm`，测试入口为 `tools/check-swarm.sh`。PostgreSQL 独占租约时间和写入顺序的判定。
 
 - 本机协作由 SwarmHub 接入 AgentSession。SwarmScheduler 先等设备槽位，再检查该组的预算和人数。SQLite 同一事务提交回合的已读位点、结果和用量。界面查看日志不推进成员的已读位点。
@@ -877,3 +879,5 @@ REST 和长连接都经 `NetProxy`。
 - SwarmContractTest 在真实 TLS 与数据库上模拟多个端。原设备租约失效返回 409，改派后原设备写入返回 403。
 
 - Alternatives.workspace 按机主策略为 ChildAgentRunner 选择挂载点。副本使用独立工作区与私有基线，状态读取 AgentLedger，合并沿用 WorkspaceBranch。
+
+- SwarmSession.fork 仅由本机机主入口调用。会话内记录分叉成员名，为该成员构建精简的 priorTurns。

@@ -61,6 +61,23 @@ class SwarmSession internal constructor(
         current.value = next
     }
 
+    // A fork is an owner action in the live board. Tools cannot request conversation history.
+    private val forks = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    val canFork get() = parent.priorTurns.isNotEmpty() && !parent.guest && !parent.readOnly
+
+    fun fork(brief: String): String {
+        require(canFork && brief.isNotBlank())
+        val name = "fork-${UUID.randomUUID()}"
+        forks.add(name)
+        try {
+            add(name, brief, MemberRole.worker, emptySet(), "")
+        } catch (e: Exception) {
+            forks.remove(name)
+            throw e
+        }
+        return name
+    }
+
     fun add(name: String, brief: String, role: MemberRole, channels: Set<String>, model: String) {
         open()
         require(model.isEmpty() || model in models)
@@ -123,7 +140,12 @@ class SwarmSession internal constructor(
         val allowed = if (spec.role == MemberRole.worker) setOf("web", "sandbox") else emptySet()
         val child = RunSpec(RunId(UUID.randomUUID().toString()),
             "You are ${spec.name}. $role Return the result for the board. If you need user input, begin with STUCK: and explain why.\n${spec.brief}",
-            parent.threadId, parent = parent.id, parallelChild = true, workerModel = member.desiredModel.ifBlank { null },
+            parent.threadId,
+            priorTurns = if (spec.name in forks) parent.priorTurns.map { turn ->
+                // Keep the dialogue, never the run IDs, grants, tool traces, files or memory records.
+                com.wangzan101.mika.core.agent.Turn(turn.userText, turn.outcome, turn.status)
+            } else emptyList(),
+            parent = parent.id, parallelChild = true, workerModel = member.desiredModel.ifBlank { null },
             provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended, ownerParent = true),
             capabilities = parent.capabilities?.intersect(allowed) ?: allowed, stepBudget = 15,
             readOnly = spec.role != MemberRole.worker)

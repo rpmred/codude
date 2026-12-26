@@ -179,6 +179,18 @@ internal fun BoardScreen(store: SqliteSwarmStore, id: String, session: SwarmSess
                     val key = request
                     action { session.post(key, PostKind.fyi, text) }
                 }, Modifier.testTag("post"), enabled = body.isNotBlank() && body.length <= 16000)
+                if (session.canFork) {
+                    var forkBrief by remember { mutableStateOf("") }
+                    MikaTextField(forkBrief, { forkBrief = it }, Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.arms_goal)) })
+                    TextButton({
+                        val text = forkBrief
+                        forkBrief = ""
+                        action { session.fork(text) }
+                    }, Modifier.testTag("fork-member"), enabled = forkBrief.isNotBlank() && forkBrief.length <= 4000) {
+                        Text(stringResource(R.string.swarm_fork))
+                    }
+                }
             }
             if (cursor > 0) TextButton({ through = (cursor - 100).coerceAtLeast(0) }) { Text("← #$cursor") }
             for ((seq, post) in posts) {
