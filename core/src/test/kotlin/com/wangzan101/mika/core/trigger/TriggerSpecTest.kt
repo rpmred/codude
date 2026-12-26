@@ -37,6 +37,7 @@ class TriggerSpecTest {
         "goal" to { it.copy(goal = "other goal") },
         "conditionGoal" to { it.copy(conditionGoal = "other condition") },
         "reminderText" to { it.copy(reminderText = "reminder") },
+        "newChatPerRun" to { it.copy(newChatPerRun = true) },
         "idleOnly" to { it.copy(idleOnly = true) },
         "intervalMs" to { it.copy(intervalMs = 60_000, calendarTime = null, calendarTimes = emptyList()) },
         "calendarTime" to { it.copy(calendarTime = "09:00", calendarTimes = listOf("09:00", "20:00")) },

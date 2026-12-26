@@ -68,6 +68,7 @@ data class TriggerDefinition(
     val followsDevice: Boolean? = null,
     /** 同上,管自定义执行时段的 [executionWindowZone]。 */
     val executionWindowFollowsDevice: Boolean? = null,
+    val newChatPerRun: Boolean = false,
 ) {
     init {
         require(id.isNotBlank() && threadId.isNotBlank() && goal.isNotBlank())
@@ -79,6 +80,13 @@ data class TriggerDefinition(
         require(executionWindows.isEmpty() || (executionWindowZone != null &&
             runCatching { ZoneId.of(executionWindowZone) }.isSuccess && executionWindows.all(::isValidExecutionWindow)))
         require(executionWindows.isNotEmpty() || executionWindowZone == null)
+    }
+
+    /** The initial check, its action and any queued retry share one stable conversation. */
+    fun conversationFor(windowKey: String): String {
+        if (!newChatPerRun || reminderText != null) return threadId
+        require(windowKey.startsWith("$id:"))
+        return java.util.UUID.nameUUIDFromBytes("schedule/$windowKey".encodeToByteArray()).toString()
     }
 
     fun calendarClocks(): List<String> = calendarTimes.ifEmpty { listOfNotNull(calendarTime) }

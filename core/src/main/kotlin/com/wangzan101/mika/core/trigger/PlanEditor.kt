@@ -62,6 +62,7 @@ data class PlanDraft(
     val preauthorizedCallNumber: String = "",
     /** 复制的首次执行恰好是回拨后重复的钟点时，保留它的偏移；时间框文字和时区没改过就按这个精确时刻保存，跟重复方式无关。 */
     val copiedFirstAt: ZonedDateTime? = null,
+    val newChatPerRun: Boolean = false,
 )
 
 private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
@@ -129,7 +130,7 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
         zone = zone,
         executionZone = executionWindowZone.takeIf { executionWindow == PlanExecutionWindow.Custom } ?: zone,
         weekdays = calendarDays.toSet(),
-        whenIdle = idleOnly,
+        whenIdle = idleOnly, newChatPerRun = newChatPerRun,
         enabled = enabled,
         notifyWhen = notifyWhen,
         cooldownMinutes = cooldownMs?.let { (it / 60_000).toString() }.orEmpty(),
@@ -319,7 +320,7 @@ private fun draftEdit(
         goal = content,
         conditionGoal = condition,
         reminderText = content.takeIf { draft.reminder },
-        idleOnly = draft.whenIdle,
+        idleOnly = draft.whenIdle, newChatPerRun = draft.newChatPerRun && !draft.reminder,
         intervalMs = intervalMs,
         calendarTime = calendarTime,
         calendarTimes = calendarTimes,

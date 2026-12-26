@@ -867,3 +867,5 @@ REST 和长连接都经 `NetProxy`。
 - RemoteWorker.coordinate 只供协调端主动调用，沿用工作端租约和原子提交。设备休眠超过租约按连接中断处理。
 
 - LocalSources 每次从当前来源生成查询结果，SourceSearch 对接代理记录、协作记录、工作区和 Android 文件选择器。PythonDiagnostics 与内置的 Python 语法服务通过 stdio 交换 LSP 消息。
+
+- TriggerDefinition.conversationFor 从时段键计算本次执行的对话编号。TriggerSpec 和计划编辑器保存开关，派发、重启与未确认记录走同一路径。

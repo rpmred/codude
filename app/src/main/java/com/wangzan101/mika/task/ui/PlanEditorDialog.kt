@@ -424,7 +424,7 @@ fun PlanEditorDialog(
                         // 少用的都收进「更多」:条件、运行时段、时区、空闲时再运行、允许直接拨打一个号码。用过的打开时直接展开
                         var callPreauthExpanded by remember(original) { mutableStateOf(draft.preauthorizedCallNumber.isNotBlank()) }
                         var moreOpen by remember(original?.id) {
-                            mutableStateOf(conditionExpanded || callPreauthExpanded || draft.whenIdle ||
+                            mutableStateOf(conditionExpanded || callPreauthExpanded || draft.whenIdle || draft.newChatPerRun ||
                                 draft.executionWindow != PlanExecutionWindow.Anytime || pickerZone.id != ZoneId.systemDefault().id)
                         }
                         GroupCard {
@@ -544,6 +544,13 @@ fun PlanEditorDialog(
                                     onClick = { pickingZone = true },
                                     modifier = Modifier.testTag("plan-editor-zone"),
                                 ) { RowChevron() }
+                                if (!draft.reminder) ListRow(
+                                    icon = null,
+                                    title = tr(R.string.plan_new_chat),
+                                    onClick = { draft = draft.copy(newChatPerRun = !draft.newChatPerRun) },
+                                ) {
+                                    MikaSwitch(draft.newChatPerRun, { draft = draft.copy(newChatPerRun = it) }, Modifier.testTag("plan-new-chat"))
+                                }
                                 ListRow(
                                     icon = null,
                                     title = tr(R.string.plans_when_idle),

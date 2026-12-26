@@ -179,7 +179,9 @@ fun PlansScreen(
         ActionSheet(
             feedTitles[plan.id] ?: plan.reminderText ?: plan.goal,
             listOf(
-                SheetAction(tr(R.string.plans_open_chat)) { onOpenConversation(plan.threadId) },
+                SheetAction(tr(R.string.plans_open_chat)) { onOpenConversation(
+                    latestPlanWindow(snapshot.windows, plan.id)?.let { plan.conversationFor(it.key) } ?: plan.threadId
+                ) },
                 SheetAction(tr(R.string.plans_run_history)) {
                     if (act()) viewingHistory = plan.id
                 },

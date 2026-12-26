@@ -293,7 +293,7 @@ object TriggerRuntime {
      * 派发和登记之间进程被杀时,恢复能认出这一次还没开始。
      */
     private fun startTrigger(context: Context, trigger: TriggerDefinition, key: String, checking: Boolean = true,
-        goal: String = trigger.goal, threadId: String = trigger.threadId) {
+        goal: String = trigger.goal, threadId: String = trigger.conversationFor(key)) {
         (context.applicationContext as MikaApp).runStore.save(
             triggerHandoff(key, threadId, goal, ConversationStore.shared(context).epoch(threadId)))
         TaskService.startTrigger(context, goal, threadId, key,
@@ -356,10 +356,10 @@ object TriggerRuntime {
         if (before != null) store.get(trigger.id)?.let { store.upsert(it.revertFire(before)) }
         val conversations = ConversationStore.shared(context)
         val runId = SCHEDULE_FAILED_RUN_PREFIX + key
-        if (!conversations.hasRun(trigger.threadId, runId)) {
-            conversations.append(trigger.threadId, Turn(trigger.goal, message, "failed", runId = runId))
+        if (!conversations.hasRun(trigger.conversationFor(key), runId)) {
+            conversations.append(trigger.conversationFor(key), Turn(trigger.goal, message, "failed", runId = runId))
         }
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_not_started), message)
+        notifyLocal(context, trigger.conversationFor(key), key, tr(R.string.trigger_not_started), message)
     }
 
     private fun finishQueuedRuns(context: Context, key: String) {
@@ -379,8 +379,8 @@ object TriggerRuntime {
         val message = tr(R.string.trigger_interrupted_body)
         val conversations = ConversationStore.shared(context)
         val runs = (context.applicationContext as MikaApp).runStore.all()
-        writeUncertainTurn(runs, conversations, trigger.threadId, trigger.goal, message, key)
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_unconfirmed), message)
+        writeUncertainTurn(runs, conversations, trigger.conversationFor(key), trigger.goal, message, key)
+        notifyLocal(context, trigger.conversationFor(key), key, tr(R.string.trigger_unconfirmed), message)
     }
 
     private fun notifyLocal(context: Context, threadId: String, key: String, title: String, text: String): Boolean = runCatching {
