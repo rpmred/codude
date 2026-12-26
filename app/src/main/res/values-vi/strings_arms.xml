@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">So sánh phương án</string>
+    <string name="arms_intro">Mỗi tác nhân dùng bản sao riêng và tiêu tốn token. Thoát sẽ dừng tác vụ. Xem thay đổi trước khi hợp nhất.</string>
+    <string name="arms_conflicts">Tệp xung đột</string>
+    <string name="arms_safe">Hợp nhất nếu không xung đột</string>
+    <string name="arms_keep">Giữ cả hai phiên bản</string>
+    <string name="arms_overwrite">Ghi đè tệp đã thay đổi</string>
+    <string name="arms_empty">Không có không gian làm việc tối đa 4 MiB</string>
+    <string name="arms_goal">Tác vụ cho từng tác nhân</string>
+    <string name="arms_count">Số bản sao</string>
+</resources>

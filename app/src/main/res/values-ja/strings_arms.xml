@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">案を比較</string>
+    <string name="arms_intro">各エージェントは個別のコピーで作業し、トークンを消費します。画面を離れると停止します。統合前に変更を確認してください。</string>
+    <string name="arms_conflicts">競合ファイル</string>
+    <string name="arms_safe">競合がなければ統合</string>
+    <string name="arms_keep">両方を保持</string>
+    <string name="arms_overwrite">変更ファイルを上書き</string>
+    <string name="arms_empty">4 MiB 以下の作業領域がありません</string>
+    <string name="arms_goal">各エージェントのタスク</string>
+    <string name="arms_count">コピー数</string>
+</resources>

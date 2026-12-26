@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Compare alternatives</string>
+    <string name="arms_intro">Run agents on private copies. Each uses model tokens. Leaving stops the run. Review changes before merging.</string>
+    <string name="arms_conflicts">Conflicting files</string>
+    <string name="arms_safe">Merge if clean</string>
+    <string name="arms_keep">Keep both versions</string>
+    <string name="arms_overwrite">Overwrite changed files</string>
+    <string name="arms_empty">No available workspace up to 4 MiB</string>
+    <string name="arms_goal">Task for each agent</string>
+    <string name="arms_count">Copies</string>
+</resources>

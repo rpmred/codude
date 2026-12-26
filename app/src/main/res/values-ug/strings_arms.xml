@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">تاللاشلارنى سېلىشتۇرۇش</string>
+    <string name="arms_intro">ھەر ۋاكالەتچى ئايرىم نۇسخىدا ئىشلەپ توكېن ئىشلىتىدۇ. چېكىنسىڭىز ۋەزىپە توختايدۇ. بىرلەشتۈرۈشتىن بۇرۇن ئۆزگەرتىشلەرنى تەكشۈرۈڭ.</string>
+    <string name="arms_conflicts">توقۇنۇشقان ھۆججەتلەر</string>
+    <string name="arms_safe">توقۇنۇش بولمىسا بىرلەشتۈرۈش</string>
+    <string name="arms_keep">ھەر ئىككى نۇسخىنى ساقلاش</string>
+    <string name="arms_overwrite">ئۆزگەرگەن ھۆججەتلەرنى قاپلاش</string>
+    <string name="arms_empty">4 MiB غىچە خىزمەت بوشلۇقى يوق</string>
+    <string name="arms_goal">ھەر ۋاكالەتچىنىڭ ۋەزىپىسى</string>
+    <string name="arms_count">نۇسخا سانى</string>
+</resources>

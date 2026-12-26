@@ -725,6 +725,12 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    var alternatives by rememberSaveable { mutableStateOf(false) }
+    if (alternatives) {
+        BackHandler { alternatives = false }
+        com.wangzan101.mika.coord.ui.AlternativesScreen { alternatives = false }
+        return
+    }
     var showSwarm by rememberSaveable { mutableStateOf(false) }
     if (showSwarm) {
         BackHandler { showSwarm = false }
@@ -768,6 +774,9 @@ fun AdvancedSettingsContent(
             ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
                 first = take(), onClick = { setBackground(!background) }) {
                 MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.arms_title), first = take(), onClick = { alternatives = true }) {
+                RowChevron()
             }
             ListRow(null, stringResource(R.string.swarm_title), first = take(), onClick = { showSwarm = true }) {
                 RowChevron()

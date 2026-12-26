@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Bandingkan alternatif</string>
+    <string name="arms_intro">Setiap agen memakai salinan pribadi dan token. Keluar akan menghentikan tugas. Tinjau perubahan sebelum menggabungkan.</string>
+    <string name="arms_conflicts">Berkas konflik</string>
+    <string name="arms_safe">Gabung jika tanpa konflik</string>
+    <string name="arms_keep">Simpan kedua versi</string>
+    <string name="arms_overwrite">Timpa berkas yang berubah</string>
+    <string name="arms_empty">Tidak ada ruang kerja hingga 4 MiB</string>
+    <string name="arms_goal">Tugas tiap agen</string>
+    <string name="arms_count">Salinan</string>
+</resources>

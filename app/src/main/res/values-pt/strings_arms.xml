@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Comparar alternativas</string>
+    <string name="arms_intro">Cada agente usa uma cópia privada e consome tokens. Sair interrompe a tarefa. Confira as mudanças antes de mesclar.</string>
+    <string name="arms_conflicts">Arquivos em conflito</string>
+    <string name="arms_safe">Mesclar sem conflitos</string>
+    <string name="arms_keep">Manter as duas versões</string>
+    <string name="arms_overwrite">Substituir arquivos alterados</string>
+    <string name="arms_empty">Nenhum espaço disponível de até 4 MiB</string>
+    <string name="arms_goal">Tarefa de cada agente</string>
+    <string name="arms_count">Cópias</string>
+</resources>

@@ -175,6 +175,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val childRuns by lazy {
         AgentLedger(AndroidSqlDb(filesDir.resolve("agents.db"), false), filesDir.resolve("children-v3.json"))
     }
+    val alternatives by lazy { com.wangzan101.mika.coord.Alternatives(this) }
     val remotePhone by lazy { com.wangzan101.mika.swarm.RemotePhone(this) }
     val swarms by lazy { com.wangzan101.mika.swarm.SwarmHub(this) }
     val agentSlots get() = swarms.slots

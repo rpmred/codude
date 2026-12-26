@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">مقارنة البدائل</string>
+    <string name="arms_intro">يعمل كل وكيل على نسخة منفصلة ويستهلك الرموز. الخروج يوقف المهمة. راجع التغييرات قبل الدمج.</string>
+    <string name="arms_conflicts">ملفات متعارضة</string>
+    <string name="arms_safe">الدمج عند عدم التعارض</string>
+    <string name="arms_keep">الاحتفاظ بالنسختين</string>
+    <string name="arms_overwrite">استبدال الملفات المعدلة</string>
+    <string name="arms_empty">لا توجد مساحة عمل حتى 4 MiB</string>
+    <string name="arms_goal">مهمة كل وكيل</string>
+    <string name="arms_count">النسخ</string>
+</resources>

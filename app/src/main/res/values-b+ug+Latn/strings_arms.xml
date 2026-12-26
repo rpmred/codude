@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Tallashlarni sëlishturush</string>
+    <string name="arms_intro">Her wakaletchi ayrim nusxida ishlep tokën ishlitidu. Chëkinsingiz wezipe toxtaydu. Birleshtürüshtin burun özgertishlerni tekshürüng.</string>
+    <string name="arms_conflicts">Toqunushqan höjjetler</string>
+    <string name="arms_safe">Toqunush bolmisa birleshtürüsh</string>
+    <string name="arms_keep">Her ikki nusxini saqlash</string>
+    <string name="arms_overwrite">Özgergen höjjetlerni qaplash</string>
+    <string name="arms_empty">4 MiB ghiche xizmet boshuqi yoq</string>
+    <string name="arms_goal">Her wakaletchining wezipisi</string>
+    <string name="arms_count">Nusxa sani</string>
+</resources>

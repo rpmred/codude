@@ -855,3 +855,5 @@ REST 和长连接都经 `NetProxy`。
 - JVM 电脑成员复用 core 的 RemoteWorker 和 RemoteAgent。模型与设备密钥分别留在本地，工作目录外保存凭据。电脑无桌面操作端口。
 
 - RemotePhone 保存单个加密配对。用户选择开工后，在本机配置的模型和明确分享的笔记范围内运行。远端看不到界面或手机输入操作。
+
+- 比较方案由 Alternatives 创建受限副本。WorkspaceBranch 通过 WorkspaceFileGate 读取普通文件，写回前持有 SandboxTree 独占锁。BestOf 使用独立工具清单，模型无法决定合并。

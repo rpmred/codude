@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">مقایسه گزینه‌ها</string>
+    <string name="arms_intro">هر عامل از یک نسخه جداگانه و توکن استفاده می‌کند. خروج کار را متوقف می‌کند. پیش از ادغام تغییرات را بررسی کنید.</string>
+    <string name="arms_conflicts">فایل‌های متعارض</string>
+    <string name="arms_safe">ادغام در صورت نبود تعارض</string>
+    <string name="arms_keep">نگهداری هر دو نسخه</string>
+    <string name="arms_overwrite">جایگزینی فایل‌های تغییرکرده</string>
+    <string name="arms_empty">فضای کاری تا ۴ مگابایت موجود نیست</string>
+    <string name="arms_goal">کار هر عامل</string>
+    <string name="arms_count">نسخه‌ها</string>
+</resources>

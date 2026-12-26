@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Сравнить варианты</string>
+    <string name="arms_intro">Агенты используют отдельные копии и расходуют токены. Выход остановит задачу. Перед слиянием проверьте изменения.</string>
+    <string name="arms_conflicts">Конфликтующие файлы</string>
+    <string name="arms_safe">Объединить без конфликтов</string>
+    <string name="arms_keep">Сохранить обе версии</string>
+    <string name="arms_overwrite">Заменить изменённые файлы</string>
+    <string name="arms_empty">Нет доступных рабочих папок до 4 МиБ</string>
+    <string name="arms_goal">Задача каждого агента</string>
+    <string name="arms_count">Копии</string>
+</resources>
