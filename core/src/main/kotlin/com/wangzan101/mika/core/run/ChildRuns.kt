@@ -12,7 +12,7 @@ import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 
-@Serializable enum class ChildPhase { Running, Completed, Failed, Interrupted, Unknown, Empty, InvalidResult }
+@Serializable enum class ChildPhase { Running, Completed, Failed, Interrupted, Unknown, Empty, InvalidResult, Queued, Waiting }
 
 @Serializable data class ChildRecord(val id: String, val parentId: String, val phase: ChildPhase,
     val result: String? = null, val atMs: Long,
@@ -60,19 +60,20 @@ class ChildAgentRunner(
         synchronized(active) { active.values.filter { it.parent == parent } }.forEach { it.inbox.cancel() }
     }
 
-    override suspend fun spawn(spec: RunSpec, format: String?): ChildResult {
+    override suspend fun spawn(spec: RunSpec, format: String?) = runWithInbox(spec, format, RunInbox())
+
+    internal suspend fun runWithInbox(spec: RunSpec, format: String?, inbox: RunInbox): ChildResult {
         val resources = ResourceScope()
         try {
-            return runChild(spec, format, resources)
+            return runChild(spec, format, resources, inbox)
         } finally {
             resources.close()
         }
     }
 
-    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope): ChildResult {
+    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope, inbox: RunInbox): ChildResult {
         require(spec.parent != null && spec.provenance.origin == com.wangzan101.mika.core.run.RunOrigin.Child)
         val parent = spec.parent
-        val inbox = RunInbox()
         val running = ChildRecord(spec.id.value, parent.value, ChildPhase.Running, atMs = clock(), goal = spec.goal.takeWhole(200))
         synchronized(active) {
             check(spec.id !in active) { "duplicate child id" }

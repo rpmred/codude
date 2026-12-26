@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Tác nhân chạy nền</string>
+    <string name="background_agents_detail">Cho phép tác vụ mới duyệt web và xử lý tệp song song. Mỗi tác nhân đều dùng token của mô hình.</string>
+    <string name="agent_start">Khởi động tác nhân</string>
+    <string name="agent_stop">Dừng tác nhân</string>
+    <string name="agent_message">Nhắn cho tác nhân</string>
+    <string name="agent_list">Xem tác nhân</string>
+    <string name="agent_define">Lưu cấu hình tác nhân</string>
+</resources>

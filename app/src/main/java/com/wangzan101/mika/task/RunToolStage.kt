@@ -114,14 +114,20 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     }
     // 子代理(spawn_agent):机主自己的任务(手机上、私聊渠道、定时)和电脑交来的任务(MCP)都给;子任务和主任务同一套确认,MCP 里付款照样先问。
     // 子任务和主任务一样能点、能滑、能填:一次只派一个时共用主任务的手机屏(主任务这时在等它),并排派的各开一个网页标签页
+    val app = service.application as MikaApp
+    val background = allowed.backgroundAgents && !runSpec.readOnly && !runSpec.guest && FeatureFlags.get(service).backgroundAgents()
+    val childModels = (listOfNotNull(model, m.light) + m.mainFallbacks + m.lightFallbacks)
+        .filter { it.capabilities.toolCalls && it.name.isNotBlank() }.distinctBy { it.name }.associateBy { it.name }
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
+            val selected = if (background) app.childRuns.profile(childSpec.id.value)?.model else null
+            val childModel = selected?.let { childModels.getValue(it) } ?: model
             val childWorkspace = childSpec.outputWorkspace(workspaceKey)
             val childWeb = if (childSpec.parallelChild) {
                 WebStack.childPort(service, childSpec.id.value, metrics.widthPixels, metrics.heightPixels,
                     metrics.densityDpi, childResources, env.evalHooks.webAssetLoaders)
             } else web
-            val childTools = toolDispatcher(accessedPhone, model.capabilities.vision,
+            val childTools = toolDispatcher(accessedPhone, childModel.capabilities.vision,
                 web = childWeb, webPacing = { pace.pagePacing() }, webPlacePace = { PlacePace.of(catalog.sitePace(it)) },
                 webIdleScroll = { IdleScroll(Random.Default) },
                 appPacing = { pace.appPacing() }, appTempo = { pace.of(it).tempo }, appCapped = { pace.capped(it) }, appIdleScroll = { IdleScroll(Random.Default) },
@@ -134,7 +140,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 webSearch = searchSettings.service(), webFetch = searchSettings.fetch(),
                 miniapps = miniApps)
             childTools.manualControl = manualControl
-            AgentLoop(model, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
+            AgentLoop(childModel, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
                 // 子任务跟着询问 / 自主;询问时它也过关卡,子任务里花钱的一步一律不做
                 confirmations = runApproval.gate(), approvals = runApproval, autonomous = runApproval.startedAutonomous,
                 promptTransform = { promptHook.transform(it) },
@@ -231,7 +237,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             else -> channelPeer?.let { peer -> { trigger -> TriggerRuntime.schedule(service, trigger.copy(channelPeer = peer)) } }
         },
         scheduleAdmin = if (allowed.scheduleAdmin) LocalScheduleAdmin(service) else null,
-        childHost = childRunner,
+        childHost = if (background && childRunner != null) com.wangzan101.mika.core.agents.AgentSession(
+            runSpec, inbox, childRunner, kotlinx.coroutines.CoroutineScope(side.coroutineContext + a.tally),
+            app.childRuns, app.agentSlots, childModels.keys,
+        ) else childRunner,
         // 用户要求时写下或改写个人技能(和自学收下的放在同一处,设置里立刻能看到)
         personalSkills = memoryRuntime.skills(),
         // 用户在对话里给链接时导入别人的技能(进待确认)

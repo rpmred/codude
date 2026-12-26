@@ -44,7 +44,7 @@ enum class Verb {
     TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStep,
     ScheduleTask,
     PhoneDataRead, PhoneDataWrite, SmsSend,
-    SpawnAgent, SettingsList, SettingsSet,
+    SpawnAgent, AgentList, AgentStart, AgentMessage, AgentStop, AgentDefine, SettingsList, SettingsSet,
     SelfStatus, SelfOpenScreen, SelfOpenFile, SelfNotify, SelfCopy,
     SelfOpenBrowser, SelfSearch, SelfSites, SelfLogin, SelfConfirmLogin, SelfFavorites, SelfUserPage,
 }
@@ -98,6 +98,8 @@ internal interface AgentTool : ToolInfo {
     override val label: String? get() = null
     /** 不动屏幕(沙箱一类):不过锁屏关卡、不进屏幕守卫,结果里的图是文件不是屏幕画面。 */
     val offScreen: Boolean get() = false
+    /** 写操作是否需要另读一次外部状态。内部调度命令只以收件回执和任务结果为准。 */
+    val needsResultRead: Boolean get() = true
     val risk: Risk
     /** A read tool may have an optional write mode; that invocation must use the execution entry point. */
     fun readOnly(args: JsonObject): Boolean = readOnly

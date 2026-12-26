@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">ئارقا سۇپا ۋاكالەتچىلىرى</string>
+    <string name="background_agents_detail">يېڭى ۋەزىپىلەرنىڭ ئارقا سۇپىدا تور بەت ۋە ھۆججەت بىر تەرەپ قىلىشىغا يول قويۇڭ. ھەر بىر ۋاكالەتچى مودېل نورمىسىنى ئىشلىتىدۇ.</string>
+    <string name="agent_start">ۋاكالەتچىنى قوزغىتىش</string>
+    <string name="agent_stop">ۋاكالەتچىنى توختىتىش</string>
+    <string name="agent_message">ۋاكالەتچىگە ئۇچۇر ئەۋەتىش</string>
+    <string name="agent_list">ۋاكالەتچىلەرنى كۆرۈش</string>
+    <string name="agent_define">ۋاكالەتچى تەڭشىكىنى ساقلاش</string>
+</resources>

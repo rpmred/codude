@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Arka plan ajanları</string>
+    <string name="background_agents_detail">Yeni görevler web ve dosya işlemlerini arka planda yapabilir. Her ajan model kotasını kullanır.</string>
+    <string name="agent_start">Ajanı başlat</string>
+    <string name="agent_stop">Ajanı durdur</string>
+    <string name="agent_message">Ajana mesaj gönder</string>
+    <string name="agent_list">Ajanları göster</string>
+    <string name="agent_define">Ajan ayarlarını kaydet</string>
+</resources>

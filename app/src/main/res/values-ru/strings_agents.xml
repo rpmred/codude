@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Фоновые агенты</string>
+    <string name="background_agents_detail">Разрешить новым задачам работать с сайтами и файлами в фоновом режиме. Каждый агент расходует токены модели.</string>
+    <string name="agent_start">Запустить агента</string>
+    <string name="agent_stop">Остановить агента</string>
+    <string name="agent_message">Написать агенту</string>
+    <string name="agent_list">Показать агентов</string>
+    <string name="agent_define">Сохранить настройки агента</string>
+</resources>

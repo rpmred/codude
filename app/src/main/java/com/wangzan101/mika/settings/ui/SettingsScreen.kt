@@ -749,10 +749,20 @@ fun AdvancedSettingsContent(
                 }
             }
         }
+        val flags = FeatureFlags.get(LocalContext.current)
+        var background by remember(flags) { mutableStateOf(flags.backgroundAgents()) }
+        fun setBackground(enabled: Boolean) {
+            flags.setBackgroundAgents(enabled)
+            background = enabled
+        }
         GroupLabel(stringResource(R.string.settings_advanced_other))
         GroupCard {
             var first = true
             fun take(): Boolean = first.also { first = false }
+            ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
+                first = take(), onClick = { setBackground(!background) }) {
+                MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
             proxy?.let {
                 ListRow(MikaIcons.Cloud, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
                     RowValue(NetProxyCopy.value(it)); RowChevron()

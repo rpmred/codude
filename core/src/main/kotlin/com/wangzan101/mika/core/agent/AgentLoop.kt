@@ -491,6 +491,7 @@ class AgentLoop(
                 val end = runStep(step)
                 if (end != null) return end
             }
+            inbox?.awaitAgentOrInput()
             appendSteers(history, inbox)
             offer.refresh()
             return finalTurn(task, history, offer.current, maxSteps + 1, labels, place, recorder, inbox, progress)
@@ -638,6 +639,8 @@ class AgentLoop(
                 }
             }
             // 不带调用的回复就是最终回答;收尾只整理来源。
+            inbox?.awaitAgentOrInput()
+            if (keepFinished(history, inbox)) return null
             val result = conclude(task, text)
             // 交出之前还有插话(整理来源时到的):不收尾,带着它接着做;没有就关上收件箱,之后的话才是下一件事
             if (inbox?.closeUnlessSteered() == false) { keepFinished(history, inbox); return null }

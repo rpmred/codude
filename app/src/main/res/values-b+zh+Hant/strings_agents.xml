@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">背景代理程式</string>
+    <string name="background_agents_detail">新任務可在背景同時查網頁、處理檔案。每個代理程式都會使用模型額度。</string>
+    <string name="agent_start">啟動代理程式</string>
+    <string name="agent_stop">停止代理程式</string>
+    <string name="agent_message">傳訊息給代理程式</string>
+    <string name="agent_list">查看代理程式</string>
+    <string name="agent_define">儲存代理程式設定</string>
+</resources>

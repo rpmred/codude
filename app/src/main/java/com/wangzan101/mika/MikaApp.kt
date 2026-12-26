@@ -47,7 +47,9 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.proactiveTarget
 import com.wangzan101.mika.settings.proactiveTargeted
-import com.wangzan101.mika.task.FileChildRunStore
+import com.wangzan101.mika.core.agents.AgentLedger
+import com.wangzan101.mika.core.agents.AgentSlots
+import com.wangzan101.mika.miniapp.AndroidSqlDb
 import com.wangzan101.mika.task.FileOutboxStore
 import com.wangzan101.mika.task.FileRunStateStore
 import com.wangzan101.mika.task.LocalChannel
@@ -171,7 +173,13 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             history, callPort, remoteCompanion,
             com.wangzan101.mika.settings.RelayOAuthStore(settingsDir, com.wangzan101.mika.settings.KeystoreKeyCipher("mika-remote-oauth")))
     }
-    val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
+    val childRuns by lazy {
+        AgentLedger(AndroidSqlDb(filesDir.resolve("agents.db"), false), filesDir.resolve("children-v3.json"))
+    }
+    val agentSlots by lazy {
+        val lowMemory = getSystemService(android.app.ActivityManager::class.java).isLowRamDevice
+        AgentSlots(if (lowMemory) 1 else 3)
+    }
     /** 询问 / 自主(默认自主);手机操作「做事时」里的「自主模式」经 [approvalControl] 改。 */
     val approvals: com.wangzan101.mika.settings.ApprovalStore by lazy { com.wangzan101.mika.settings.ApprovalStore(java.io.File(filesDir, "approvals.json")) }
     /** 全局的询问 / 自主和各任务自己的那一份。 */

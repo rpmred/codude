@@ -264,7 +264,8 @@ REST 和长连接都经 `NetProxy`。
   有 WRITE_SECURE_SETTINGS(内置助手授过)时在本进程里直接写,否则经助手跑 `settings` 命令;用户在这期间自己改过的不覆盖。
   记录还在时 Mika 自己的界面(`ui/theme/Theme.kt` 的 `animationsOff`)按记录里的原值决定要不要动效。
 - 子任务各持自己的收件箱，按父、子运行编号共同寻址。代理插话只作为不可信附注，不进入用户原话。并行任务按子运行编号各挂一个工作区，单个同步任务沿用父工作区。成功结果先校验全文再截断；空回答记为 Empty，格式错误记为 InvalidResult，其他未收尾状态按中断处理。
-- 子任务记录在加载时把 Running 改为 Unknown,不重跑(`app/task/FileChildRunStore.kt`)。
+- `core/agents/AgentLedger.kt` 通过 SQLite 保存同步子任务、后台代理与前台派单状态。首次打开在事务中导入旧版子任务文件，保留原文件。重启后排队、运行或等待的记录改为 Unknown，不重放屏幕动作。
+- 设置 › 高级 › 后台代理默认关闭。机主任务开启后通过 `agent_list` 展开 `agent_start`、`agent_message`、`agent_stop`、`agent_define`。代理定义限定在当前对话，模型限当前任务配置的主、轻量和备援模型。后台代理不拿手机屏。运行结果与待通知标记同时提交，收件箱按编号去重。前台保留已有会话、排队和用户回答逻辑，停止沿运行编号传给后代。
 - 定时任务窗口的处理见 §10。
 
 ## 3. 主循环

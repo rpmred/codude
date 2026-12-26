@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">عامل‌های پس‌زمینه</string>
+    <string name="background_agents_detail">به کارهای جدید اجازه دهید در پس‌زمینه وب و فایل‌ها را بررسی کنند. هر عامل از سهمیه مدل استفاده می‌کند.</string>
+    <string name="agent_start">شروع عامل</string>
+    <string name="agent_stop">توقف عامل</string>
+    <string name="agent_message">ارسال پیام به عامل</string>
+    <string name="agent_list">نمایش عامل‌ها</string>
+    <string name="agent_define">ذخیره تنظیمات عامل</string>
+</resources>

@@ -453,6 +453,7 @@ class ToolDispatcher internal constructor(
     internal fun declared(name: String): AgentTool? = registry.declared(name)
 
     /** 工具声明的风险;不认识的名字为 null。 */
+    fun needsResultRead(name: String) = registry.declared(name)?.needsResultRead != false
     fun declaredRisk(name: String): Risk? = registry.declared(name)?.risk
     /** 工具按这次的参数声明的审批风险(不在屏上的工具才有);没声明为 null。 */
     fun approvalRisk(name: String, args: JsonObject = JsonObject(emptyMap())): com.wangzan101.mika.core.action.Risk? =

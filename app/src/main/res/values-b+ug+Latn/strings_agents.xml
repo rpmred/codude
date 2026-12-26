@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Arqa supa wakaletchiliri</string>
+    <string name="background_agents_detail">Yéngi wezipilerning arqa supida tor bet we höjjet bir terep qilishigha yol qoyung. Her bir wakaletchi modél normisini ishlitidu.</string>
+    <string name="agent_start">Wakaletchini qozghitish</string>
+    <string name="agent_stop">Wakaletchini toxtitish</string>
+    <string name="agent_message">Wakaletchige uchur ewetish</string>
+    <string name="agent_list">Wakaletchilerni körüsh</string>
+    <string name="agent_define">Wakaletchi tengshikini saqlash</string>
+</resources>

@@ -37,10 +37,10 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },
         image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen).also { screens = it }
     user.answerText = shots::asText
-    val opening = shots.render(raw)
+    val opening = if (provenance.origin == RunOrigin.Child) null else shots.render(raw)
     val task = opening?.said ?: raw
     taskText = task
-    latestWords = ownWords(raw, opening)
+    latestWords = if (provenance.origin == RunOrigin.Child) "" else ownWords(raw, opening)
     val priorTurns = shots.collapse(rawPrior)
     // 通知提醒那一轮没有用户的话,不算进「之前几轮用户说的话」
     earlierGoals = priorTurns.filterNot(NoticeTurn::isNotice).map { it.userText }
@@ -59,7 +59,7 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     if (confirmation != null && proposal != null && !NoticeTurn.tainted(rawPrior) && observed == null) {
         utterances?.addPreviousConfirmation(UserWords.said(confirmation.userText, tools), proposal.outcome, proposal.status)
     }
-    utterances?.add(UserWords.said(opening?.words ?: raw, tools))
+    if (provenance.origin != RunOrigin.Child) utterances?.add(UserWords.said(opening?.words ?: raw, tools))
     // 记忆块:对话上文之后、任务原文之前;用到的条目由代码记下
     usedMemory = emptyList()
     // 上次没读出记忆文件(密钥库一时不可用)就再读一次;还读不出就这次不带记忆
@@ -109,7 +109,11 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
         skillsIndex = index,
         taskImages = opening.screen?.images.orEmpty(), screens = opening.screen?.details.orEmpty(),
     )
-    val history = start.messages.toMutableList()
+    val history = start.messages.map { message ->
+        if (provenance.origin == RunOrigin.Child && message.author == Author.User)
+            ctx.notice("agent_assignment", Untrusted.wrap(opening.task))
+        else message
+    }.toMutableList()
     openingMark("context")
     // 带了「从通知里得来的」那一段:记一笔(只记长度)。给了就算,不看最后放没放得下
     observed?.let { emit(RunEvent.State(now(), ObservedContext.RUN_STATE, it.length.toString())) }

@@ -5,6 +5,7 @@ import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.tool.HandBack
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 /** 运行中的输入唯一入口;用户原话无限排队且逐字保留,停止信号直接送达。 */
 class RunInbox {
@@ -52,6 +53,24 @@ class RunInbox {
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
     }
 
+    private val workers = mutableSetOf<String>()
+    private val delivered = mutableSetOf<String>()
+    private val readyToFinish = MutableStateFlow(true)
+
+    internal fun expectAgent(id: String) = synchronized(lock) {
+        check(!closed && !stopRequested && workers.add(id))
+        readyToFinish.value = steers.isNotEmpty()
+    }
+
+    internal suspend fun awaitAgentOrInput() { readyToFinish.first { it } }
+
+    internal fun wake(id: String, text: String): InputReceipt = synchronized(lock) {
+        if (closed || stopRequested) return InputReceipt.Closed
+        if (!delivered.add(id)) return InputReceipt.Accepted
+        workers.remove(id)
+        agentMessage(id, text)
+    }
+
     internal fun agentMessage(messageId: String, text: String): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) InputReceipt.Closed
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true, fromAgent = true))
@@ -76,6 +95,7 @@ class RunInbox {
 
     private fun enqueue(steer: UserSteer): InputReceipt {
         steers += steer
+        readyToFinish.value = true
         pending.value = true
         redirects.trySend(Unit)
         return InputReceipt.Accepted
@@ -87,6 +107,7 @@ class RunInbox {
         if (closed || i < 0 || steers[i].currentTaskOnly) return@synchronized false
         steers.removeAt(i)
         pending.value = steers.isNotEmpty()
+        readyToFinish.value = workers.isEmpty() || steers.isNotEmpty()
         if (steers.isEmpty()) while (redirects.tryReceive().isSuccess) Unit
         true
     }
@@ -98,6 +119,7 @@ class RunInbox {
     internal fun takeSteers(): List<UserSteer> = synchronized(lock) {
         val out = steers.toList()
         steers.clear()
+        readyToFinish.value = workers.isEmpty()
         pending.value = false
         while (redirects.tryReceive().isSuccess) Unit
         out
@@ -107,6 +129,7 @@ class RunInbox {
     internal fun close(): List<UserSteer> = synchronized(lock) {
         if (closed) return@synchronized remaining
         closed = true
+        readyToFinish.value = true
         handler = null
         redirects.close()
         pending.value = false
