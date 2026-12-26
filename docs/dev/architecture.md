@@ -4,6 +4,8 @@
 
 路径缩写:`core/…` = `core/src/main/kotlin/com/wangzan101/mika/core/`,`app/…` = `app/src/main/java/com/wangzan101/mika/`。
 
+子任务浏览器的真机负载探针和测量边界见[多代理协作设计](../design/specs/2026-12-26-coordination.md)。
+
 ## 1. 模块与分层
 
 仓库有两个 Gradle 模块:
