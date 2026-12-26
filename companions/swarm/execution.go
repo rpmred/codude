@@ -6,9 +6,9 @@ import (
 )
 
 // The caller holds the swarm row lock. Only the server clock determines lease validity.
-func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap limits) (reply, error) {
-	var conversation, assigned, desired string
-	err := tx.QueryRow(ctx, "SELECT conversation_id,node_id,desired_state FROM members WHERE swarm_id=$1 AND name=$2", q.Swarm, q.Actor).Scan(&conversation, &assigned, &desired)
+func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap limits, leader string, head int64) (reply, error) {
+	var conversation, assigned, desired, phase string
+	err := tx.QueryRow(ctx, "SELECT conversation_id,node_id,desired_state,phase FROM members WHERE swarm_id=$1 AND name=$2", q.Swarm, q.Actor).Scan(&conversation, &assigned, &desired, &phase)
 	if err != nil {
 		return nil, err
 	}
@@ -54,6 +54,12 @@ func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap 
 		return nil, conflict
 	}
 	if q.Op == "acquire" {
+		if phase != "queued" && phase != "working" && q.Actor != leader {
+			return nil, conflict
+		}
+		if q.Actor == leader && q.Node != "" && q.Node != node {
+			return nil, denied
+		}
 		target := node
 		if q.Node != "" && q.Node != node {
 			if owner != node {
@@ -119,5 +125,32 @@ func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap 
 		return nil, err
 	}
 	_, err = tx.Exec(ctx, "UPDATE members SET applied_model=$2 WHERE conversation_id=$1", conversation, q.Model)
-	return reply{"turn": q.Turn}, err
+	if err != nil {
+		return nil, err
+	}
+	if q.Kind != "" {
+		// A terminal checkpoint, its public result, usage, cursor and release commit together.
+		if q.RequestID == "" || q.Through < 0 || q.Through > head || q.Channel != "" {
+			return nil, invalid
+		}
+		tag, err = tx.Exec(ctx, `UPDATE members SET last_read=$2 WHERE conversation_id=$1 AND last_read<=$2 AND last_read+100>=$2`, conversation, q.Through)
+		if err != nil {
+			return nil, err
+		}
+		if tag.RowsAffected() != 1 {
+			return nil, conflict
+		}
+		posted, err := post(ctx, tx, q, leader, head)
+		if err != nil {
+			return nil, err
+		}
+		if posted["seq"] != head+1 {
+			return nil, conflict
+		}
+		q.Op = "release"
+		if _, err = execute(ctx, tx, node, owner, q, cap, leader, head+1); err != nil {
+			return nil, err
+		}
+	}
+	return reply{"turn": q.Turn}, nil
 }

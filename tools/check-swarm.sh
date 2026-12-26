@@ -29,3 +29,5 @@ echo "https://127.0.0.1:$port" >"$tmp/url"
 "$tmp/server" -listen "127.0.0.1:$port" &
 pid=$!
 ./gradlew :core:test --tests '*SwarmContractTest' --tests '*SwarmStoreTest' -PswarmContract="$schema"
+./gradlew :companions:worker:test :companions:worker:installDist
+python3 companions/worker/exercise_worker.py

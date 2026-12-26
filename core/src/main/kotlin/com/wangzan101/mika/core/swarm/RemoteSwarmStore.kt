@@ -24,14 +24,46 @@ class RemoteSwarmStore(
         require(deviceKey.isNotBlank())
     }
 
-    private fun call(id: String, op: String, fields: JsonObjectBuilder.() -> Unit = {}): JsonObject {
+    internal fun call(id: String, op: String, fields: JsonObjectBuilder.() -> Unit = {}): JsonObject {
         val body = buildJsonObject { put("op", op); put("swarm", id); fields() }
-        val request = Request.Builder().url(url).header("X-Device-Key", deviceKey)
+        val request = Request.Builder().url(url).apply { if (op != "pair") header("X-Device-Key", deviceKey) }
             .post(body.toString().toRequestBody("application/json".toMediaType())).build()
         return http.newCall(request).execute().use {
-            if (!it.isSuccessful) throw IOException("swarm $op failed (HTTP ${it.code})")
+            if (!it.isSuccessful) throw SwarmHttpError(op, it.code)
             json.parseToJsonElement(checkNotNull(it.body).string()).jsonObject
         }
+    }
+
+    companion object {
+        fun pair(endpoint: HttpUrl, id: String, code: String, label: String, kind: String, client: OkHttpClient = OkHttpClient()): DeviceAccess {
+            require(kind == "phone" || kind == "computer")
+            require(code.isNotBlank() && label.isNotBlank())
+            val result = RemoteSwarmStore(endpoint, "pair", client).call(id, "pair") {
+                put("code", code)
+                put("label", Redactor.text(label))
+                put("kind", kind)
+            }
+            return DeviceAccess(result.getValue("node").jsonPrimitive.content, result.getValue("key").jsonPrimitive.content)
+        }
+    }
+
+    fun invite(id: String, actor: String) = call(id, "invite") {
+        put("actor", actor)
+    }.getValue("code").jsonPrimitive.content
+
+    fun devices(id: String, actor: String): List<RemoteDevice> =
+        json.decodeFromJsonElement(call(id, "devices") { put("actor", actor) }.getValue("devices"))
+
+    fun revoke(id: String, actor: String, node: String) {
+        call(id, "revoke") { put("actor", actor); put("node", node) }
+    }
+
+    fun reassign(id: String, actor: String, member: String, node: String) {
+        call(id, "reassign") { put("actor", actor); put("member", member); put("node", node) }
+    }
+
+    fun resize(id: String, actor: String, limits: Limits) {
+        call(id, "limits") { put("actor", actor); put("limits", json.encodeToJsonElement(limits)) }
     }
 
     override fun create(id: String, title: String, coordinator: String, limits: Limits) {

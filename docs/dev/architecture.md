@@ -851,3 +851,5 @@ REST 和长连接都经 `NetProxy`。
 共享协作存储通过 `RemoteSwarmStore` 连接 `companions/swarm`，测试入口为 `tools/check-swarm.sh`。PostgreSQL 独占租约时间和写入顺序的判定。
 
 - 本机协作由 SwarmHub 接入 AgentSession。SwarmScheduler 先等设备槽位，再检查该组的预算和人数。SQLite 同一事务提交回合的已读位点、结果和用量。界面查看日志不推进成员的已读位点。
+
+- JVM 电脑成员复用 core 的 RemoteWorker 和 RemoteAgent。模型与设备密钥分别留在本地，工作目录外保存凭据。电脑无桌面操作端口。

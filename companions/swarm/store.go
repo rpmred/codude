@@ -92,6 +92,14 @@ func apply(ctx context.Context, tx pgx.Tx, node string, q request) (reply, error
 		}
 		return reply{"messages": list, "head": head}, rows.Err()
 	case "members":
+		// An expired or revoked executor is never reported as still working.
+		_, err = tx.Exec(ctx, `UPDATE members m SET phase=CASE WHEN desired_state='stop' THEN 'stopped' ELSE 'queued' END
+         WHERE swarm_id=$1 AND phase='working' AND NOT EXISTS (
+          SELECT 1 FROM executions e JOIN nodes n ON n.id=e.node_id WHERE e.conversation_id=m.conversation_id
+          AND NOT e.closed AND n.revoked_at IS NULL AND e.lease_until>clock_timestamp())`, id)
+		if err != nil {
+			return nil, err
+		}
 		rows, err := tx.Query(ctx, `SELECT name,node_id,role,brief,channels,phase,last_read,last_nudged,desired_state,desired_model,applied_model,conversation_id FROM members WHERE swarm_id=$1 ORDER BY name`, id)
 		if err != nil {
 			return nil, err
@@ -108,11 +116,27 @@ func apply(ctx context.Context, tx pgx.Tx, node string, q request) (reply, error
 			list = append(list, reply{"spec": reply{"name": name, "node": n, "role": role, "brief": brief, "channels": channels, "model": desired}, "phase": phase, "lastRead": read, "lastNudged": nudged, "stopped": state == "stop", "desiredModel": desired, "appliedModel": applied, "conversation": conv})
 		}
 		return reply{"members": list}, rows.Err()
-	case "invite", "add", "control", "limits", "revoke", "devices":
+	case "invite", "add", "control", "limits", "revoke", "devices", "reassign":
 		if owner != node || q.Actor != leader {
 			return nil, denied
 		}
 		switch q.Op {
+		case "reassign":
+			if q.Member == leader {
+				return nil, denied
+			}
+			tag, err := tx.Exec(ctx, `UPDATE members m SET node_id=$3,phase='queued'
+             WHERE swarm_id=$1 AND name=$2 AND desired_state='active'
+             AND EXISTS (SELECT 1 FROM devices d JOIN nodes n ON n.id=d.node_id WHERE d.swarm_id=$1 AND d.node_id=$3 AND n.revoked_at IS NULL)
+             AND NOT EXISTS (SELECT 1 FROM executions e JOIN nodes n ON n.id=e.node_id WHERE e.conversation_id=m.conversation_id AND NOT e.closed AND n.revoked_at IS NULL AND e.lease_until>clock_timestamp())`, id, q.Member, q.Node)
+			if err != nil {
+				return nil, err
+			}
+			if tag.RowsAffected() != 1 {
+				return nil, conflict
+			}
+			_, err = tx.Exec(ctx, `UPDATE executions SET closed=true WHERE conversation_id=(SELECT conversation_id FROM members WHERE swarm_id=$1 AND name=$2)`, id, q.Member)
+			return reply{}, err
 		case "devices":
 			rows, err := tx.Query(ctx, "SELECT n.id,n.label,n.kind FROM devices d JOIN nodes n ON n.id=d.node_id WHERE d.swarm_id=$1 AND n.revoked_at IS NULL", id)
 			if err != nil {
@@ -187,7 +211,19 @@ func apply(ctx context.Context, tx pgx.Tx, node string, q request) (reply, error
 		}
 	}
 	if q.Op == "acquire" || q.Op == "renew" || q.Op == "save" || q.Op == "release" || q.Op == "latest" {
-		return execute(ctx, tx, node, owner, q, cap)
+		return execute(ctx, tx, node, owner, q, cap, leader, head)
+	}
+	// After leasing begins, writes must be fenced by the current epoch.
+	if q.Actor != leader {
+		var permitted bool
+		err = tx.QueryRow(ctx, `SELECT NOT EXISTS(SELECT 1 FROM members m JOIN executions e USING(conversation_id)
+            WHERE m.swarm_id=$1 AND m.name=$2 AND (e.closed OR e.epoch<>$3 OR e.node_id<>$4 OR e.lease_until<=clock_timestamp()))`, id, q.Actor, q.Epoch, node).Scan(&permitted)
+		if err != nil {
+			return nil, err
+		}
+		if !permitted {
+			return nil, conflict
+		}
 	}
 	var last, nudged int64
 	var phase string
@@ -270,10 +306,10 @@ func post(ctx context.Context, tx pgx.Tx, q request, leader string, head int64) 
 		tokens = append(tokens, match[2])
 	}
 	for _, token := range tokens {
-		_, err = tx.Exec(ctx, `UPDATE members SET last_nudged=$3,phase=CASE WHEN phase='idle' THEN 'queued' ELSE phase END
+		_, err = tx.Exec(ctx, `UPDATE members SET last_nudged=$3,phase=CASE WHEN phase='idle' OR (phase='stuck' AND $5) THEN 'queued' ELSE phase END
    WHERE swarm_id=$1 AND name!=$2 AND desired_state='active' AND
    ($4='all' OR name=$4 OR (left($4,1)='#' AND channels ? substr($4,2)) OR
-    (starts_with(name,$4) AND NOT EXISTS(SELECT 1 FROM members WHERE swarm_id=$1 AND name=$4)))`, q.Swarm, q.Actor, seq, token)
+    (starts_with(name,$4) AND NOT EXISTS(SELECT 1 FROM members WHERE swarm_id=$1 AND name=$4)))`, q.Swarm, q.Actor, seq, token, q.Actor == leader)
 		if err != nil {
 			return nil, err
 		}

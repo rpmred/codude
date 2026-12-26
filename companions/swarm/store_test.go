@@ -213,3 +213,39 @@ func TestChangesAcrossInstancesAndReconnect(t *testing.T) {
 		t.Fatal(update, err)
 	}
 }
+
+func TestCommitRetriesStormAndStop(t *testing.T) {
+	db := database(t)
+	s := httptest.NewTLSServer(service{db})
+	defer s.Close()
+	createTest(t, s)
+	call(t, s, "owner-key", request{Op: "add", Actor: "lead", Members: []spec{{Name: "worker", Node: "home", Brief: "read", Role: "worker"}}}, 200)
+	take := request{Op: "acquire", Actor: "worker"}
+	call(t, s, "owner-key", take, 200)
+	save := request{Op: "save", Actor: "worker", Epoch: 1, Turn: 1, Kind: "review", Body: "result", RequestID: "r", Input: 2, Output: 4}
+	// Advance beyond the head. All parts of the rejected save must roll back.
+	save.Through = 1
+	call(t, s, "owner-key", save, 400)
+	if call(t, s, "owner-key", request{Op: "latest", Actor: "worker"}, 200)["turn"] != float64(0) {
+		t.Fatal("turn leaked")
+	}
+	save.Through = 0
+	call(t, s, "owner-key", save, 200)
+	call(t, s, "owner-key", save, 200)
+	call(t, s, "owner-key", take, 409)
+	call(t, s, "owner-key", request{Op: "post", Actor: "worker", Body: "stale", Kind: "fyi", RequestID: "stale", Epoch: 1}, 409)
+	log := call(t, s, "owner-key", request{Op: "read", Count: 10}, 200)
+	if log["head"] != float64(1) {
+		t.Fatal(log)
+	}
+	call(t, s, "owner-key", request{Op: "post", Actor: "lead", Kind: "decision", Body: "@worker check", RequestID: "r"}, 200)
+	call(t, s, "owner-key", take, 200)
+	call(t, s, "owner-key", request{Op: "control", Actor: "lead", Member: "worker", Stop: true}, 200)
+	save.Epoch = 2
+	save.Turn = 2
+	call(t, s, "owner-key", save, 409)
+	call(t, s, "owner-key", request{Op: "release", Actor: "worker", Epoch: 2}, 200)
+	if call(t, s, "owner-key", request{Op: "latest", Actor: "worker"}, 200)["turn"] != float64(1) {
+		t.Fatal("cancelled worker saved a new turn")
+	}
+}
