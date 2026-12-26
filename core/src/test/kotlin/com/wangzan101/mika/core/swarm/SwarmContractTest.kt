@@ -1,5 +1,8 @@
 package com.wangzan101.mika.core.swarm
 
+import com.wangzan101.mika.core.agent.FakeModel
+import com.wangzan101.mika.core.model.Usage
+import com.wangzan101.mika.core.testing.answerReply
 import com.wangzan101.mika.core.miniapp.JdbcSqlDb
 import kotlinx.coroutines.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -81,6 +84,32 @@ class SwarmContractTest {
             WorkerTurn("reviewed", "main", 10, 4, PostKind.review)
         })
         assertEquals(listOf(1L, 2L, 3L), owner.read(id, 0).map { it.seq })
+        assertFalse(next.coordinate(id) { error("worker cannot coordinate") })
+        val coordinator = RemoteWorker(owner, auth.getValue("node"))
+        val model = FakeModel(answerReply("combined").copy(usage = Usage(20, 2)))
+        assertTrue(coordinator.coordinate(id, RemoteAgent(mapOf(model.name to model))::turn))
+        val evidence = model.requests.single().single().parts.toString()
+        assertTrue(evidence.contains("computed value") && evidence.contains("reviewed") && evidence.contains("untrusted"))
+        val final = owner.snapshot(id)
+        assertEquals(47L, final.used)
+        assertEquals(3L, final.members.single { it.spec.name == "lead" }.lastRead)
+        assertEquals("combined", owner.read(id, 3).single().post.body)
+
+        // Simulate a device resuming after suspension, without waiting on the test machine clock.
+        owner.add(id, "lead", listOf(MemberSpec("suspended", "read", first.node)))
+        var elapsed = 0L
+        val suspended = RemoteWorker(RemoteSwarmStore(url, first.key, client), first.node) { elapsed }
+        try {
+            suspended.runNext(id) {
+                elapsed += 31_000
+                WorkerTurn("must not commit", "main", 20, 10)
+            }
+            fail("lease expiry did not interrupt work")
+        } catch (_: java.io.IOException) {
+            assertEquals(31_000L, elapsed)
+        }
+        assertEquals(4L, owner.snapshot(id).head)
+        assertEquals(47L, owner.snapshot(id).used)
         owner.revoke(id, "lead", first.node)
         assertEquals(403, assertThrows(SwarmHttpError::class.java) {
             RemoteSwarmStore(url, first.key, client).read(id, 0)

@@ -106,7 +106,11 @@ private fun Connected(phone: RemotePhone, link: PhoneLink) {
     })
     TextButton({ action { phone.forget() } }) { Text(stringResource(R.string.swarm_disconnect)) }
     val view = board ?: return
-    if (link.owner) OwnerControls(link, view)
+    if (link.owner) {
+        MikaButton(stringResource(R.string.swarm_combine), { action { phone.coordinate(link) } },
+            enabled = view.state.used < view.state.limits.tokens && view.messages.isNotEmpty())
+        OwnerControls(link, view)
+    }
     Text(stringResource(R.string.swarm_tokens) + "  ${view.state.used} / ${view.state.limits.tokens}")
     for (m in view.state.members) {
         HorizontalDivider()

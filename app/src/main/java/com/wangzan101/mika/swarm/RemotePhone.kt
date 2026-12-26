@@ -91,6 +91,19 @@ class RemotePhone(private val app: MikaApp) {
         save(PhoneLink(current.server, current.id, current.node, current.owner, current.key, if (enabled) grant else "", enabled))
     }
 
+    suspend fun coordinate(current: PhoneLink) {
+        require(current.owner && current === state.value)
+        app.agentSlots.working {
+            val worker = RemoteWorker(current.store, current.node, SystemClock::elapsedRealtime)
+            check(worker.coordinate(current.id) { input ->
+                check(current === state.value)
+                val model = TaskModelSnapshot.capture(app.providers, ModelSession.of("${current.id}/lead")).main
+                RemoteAgent(listOfNotNull(model).associateBy { it.name }).turn(input)
+                    .also { check(current === state.value) }
+            })
+        }
+    }
+
     @Synchronized fun forget() = save(null)
 
     private fun save(value: PhoneLink?) {

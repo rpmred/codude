@@ -90,7 +90,7 @@ internal fun LimitsEditor(initial: Limits, device: Int? = null, save: (Limits, I
 }
 
 @Composable
-internal fun rememberAction(): (() -> Unit) -> Unit {
+internal fun rememberAction(): (suspend () -> Unit) -> Unit {
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
     if (failed) Text(stringResource(R.string.swarm_error), color = MaterialTheme.colorScheme.error)

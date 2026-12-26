@@ -21,9 +21,18 @@ class RemoteWorker(
     private val node: String,
     private val elapsedMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) {
-    suspend fun runNext(id: String, run: suspend (WorkInput) -> WorkerTurn): Boolean = withContext(Dispatchers.IO) {
+    suspend fun runNext(id: String, run: suspend (WorkInput) -> WorkerTurn): Boolean =
+        runAssigned(id, false, run)
+
+    /** Only the owner can explicitly spend a coordinator turn. Worker polling never triggers one. */
+    suspend fun coordinate(id: String, run: suspend (WorkInput) -> WorkerTurn): Boolean =
+        runAssigned(id, true, run)
+
+    private suspend fun runAssigned(id: String, lead: Boolean, run: suspend (WorkInput) -> WorkerTurn): Boolean = withContext(Dispatchers.IO) {
         val member = store.members(id).firstOrNull {
-            it.spec.node == node && !it.stopped && it.spec.role != MemberRole.coordinator && it.phase == MemberPhase.queued
+            it.spec.node == node && !it.stopped && if (lead)
+                it.spec.role == MemberRole.coordinator && it.phase != MemberPhase.working
+            else it.spec.role != MemberRole.coordinator && it.phase == MemberPhase.queued
         } ?: return@withContext false
         val name = member.spec.name
         val start = elapsedMs()
@@ -35,7 +44,9 @@ class RemoteWorker(
         }
         val epoch = lease.getValue("epoch").jsonPrimitive.long
         val deadline = AtomicLong(start + lease.getValue("leaseMs").jsonPrimitive.long)
-        fun checkTime() = check(elapsedMs() < deadline.get()) { "worker lease expired" }
+        fun checkTime() {
+            if (elapsedMs() >= deadline.get()) throw IOException("worker lease expired")
+        }
         val heartbeat = launch {
             while (isActive) {
                 delay(8_000)
@@ -56,7 +67,8 @@ class RemoteWorker(
             }
         }
         try {
-            val current = store.members(id).single { it.spec.name == name && it.spec.node == node && !it.stopped }
+            val current = store.members(id).singleOrNull { it.spec.name == name && it.spec.node == node && !it.stopped }
+                ?: throw IOException("member no longer assigned")
             val latest = store.call(id, "latest") { put("actor", name) }
             val log = store.read(id, current.lastRead)
             val work = WorkInput(current, latest["body"]?.jsonPrimitive?.content?.let { Untrusted.wrap(it) },

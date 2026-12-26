@@ -863,3 +863,5 @@ REST 和长连接都经 `NetProxy`。
 - TeamCoordinator 按 TeamPlan 执行。TeamJournal 将任务、交接内容、失败次数、用量和审批版本作为同一状态写入本机 SQLite，按旧状态比较并更新。
 
 - MemoryStore 在原有记忆文件中保存可选版本，整理与恢复使用原有写锁和同一次落盘。MemoryRuntime 在 IO 协程执行整理。
+
+- RemoteWorker.coordinate 只供协调端主动调用，沿用工作端租约和原子提交。设备休眠超过租约按连接中断处理。
