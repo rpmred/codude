@@ -725,6 +725,12 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    var sources by rememberSaveable { mutableStateOf(false) }
+    if (sources) {
+        BackHandler { sources = false }
+        com.wangzan101.mika.coord.ui.SourcesScreen { sources = false }
+        return
+    }
     var teams by rememberSaveable { mutableStateOf(false) }
     if (teams) {
         BackHandler { teams = false }
@@ -786,6 +792,9 @@ fun AdvancedSettingsContent(
             ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
                 first = take(), onClick = { setBackground(!background) }) {
                 MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.sources_title), first = take(), onClick = { sources = true }) {
+                RowChevron()
             }
             ListRow(null, stringResource(R.string.teams_title), first = take(), onClick = { teams = true }) {
                 RowChevron()

@@ -1,0 +1,6 @@
+<resources>
+    <string name="sources_title">搜尋本機資料</string>
+    <string name="sources_workers">代理任務、結果和協作記錄</string>
+    <string name="sources_expand">只傳送查詢詞給我的模型以補充相關詞</string>
+    <string name="sources_partial">部分檔案無法索引</string>
+</resources>

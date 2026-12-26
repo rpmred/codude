@@ -1,0 +1,6 @@
+<resources>
+    <string name="sources_title">البحث في المصادر المحلية</string>
+    <string name="sources_workers">المهام والنتائج وسجلات الفرق</string>
+    <string name="sources_expand">إرسال الاستعلام فقط إلى نموذجي للحصول على كلمات ذات صلة</string>
+    <string name="sources_partial">تعذرت فهرسة بعض الملفات</string>
+</resources>
