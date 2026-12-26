@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /** 运行中的输入唯一入口;用户原话无限排队且逐字保留,停止信号直接送达。 */
 class RunInbox {
-    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false)
+    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false, val fromAgent: Boolean = false)
 
     internal interface Handler {
         suspend fun answer(text: String, askId: String?): Boolean
@@ -50,6 +50,11 @@ class RunInbox {
     fun steerCurrent(messageId: String, text: String): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) InputReceipt.Closed
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
+    }
+
+    internal fun agentMessage(messageId: String, text: String): InputReceipt = synchronized(lock) {
+        if (closed || stopRequested) InputReceipt.Closed
+        else enqueue(UserSteer(messageId, text, currentTaskOnly = true, fromAgent = true))
     }
 
     suspend fun send(input: RunInput): InputReceipt = when (input) {

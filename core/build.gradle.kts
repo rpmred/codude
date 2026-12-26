@@ -34,6 +34,7 @@ protobuf {
 }
 
 dependencies {
+    implementation(libs.gson)
     implementation(libs.protobuf.lite)
     traceSchemas(libs.otel.proto)
     implementation(libs.okhttp)

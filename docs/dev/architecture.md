@@ -263,6 +263,7 @@ REST 和长连接都经 `NetProxy`。
   旧版本关动画前把窗口、过渡、动画时长三项原值写进了 `TaskRecovery` 的记录;这一侧还留着:用手机的任务收尾时(`releaseAnimations`)、下次开工或启动时的恢复按记录还原,还原完清掉记录。
   有 WRITE_SECURE_SETTINGS(内置助手授过)时在本进程里直接写,否则经助手跑 `settings` 命令;用户在这期间自己改过的不覆盖。
   记录还在时 Mika 自己的界面(`ui/theme/Theme.kt` 的 `animationsOff`)按记录里的原值决定要不要动效。
+- 子任务各持自己的收件箱，按父、子运行编号共同寻址。代理插话只作为不可信附注，不进入用户原话。并行任务按子运行编号各挂一个工作区，单个同步任务沿用父工作区。成功结果先校验全文再截断；空回答记为 Empty，格式错误记为 InvalidResult，其他未收尾状态按中断处理。
 - 子任务记录在加载时把 Running 改为 Unknown,不重跑(`app/task/FileChildRunStore.kt`)。
 - 定时任务窗口的处理见 §10。
 

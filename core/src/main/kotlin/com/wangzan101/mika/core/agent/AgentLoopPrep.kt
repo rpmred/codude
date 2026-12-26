@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.agent
 
 import com.wangzan101.mika.core.screen.observation.Place
+import com.wangzan101.mika.core.screen.observation.Untrusted
 import com.wangzan101.mika.core.screen.observation.PlaceKind
 import com.wangzan101.mika.core.prompt.Feedback
 import com.wangzan101.mika.core.run.RunOrigin
@@ -178,6 +179,11 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, inbox
 
 internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updates: List<RunInbox.UserSteer>): Boolean {
     updates.forEach { update ->
+        // 代理消息不能进用户原话、屏幕附件或授权记录。
+        if (update.fromAgent) {
+            history += ctx.notice("agent", Untrusted.wrap(update.text))
+            return@forEach
+        }
         val shown = screens?.render(update.text)
         val words = ownWords(update.text, shown)
         if (words.isNotBlank()) latestWords = words

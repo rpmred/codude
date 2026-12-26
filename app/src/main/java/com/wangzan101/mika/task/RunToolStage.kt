@@ -116,6 +116,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     // 子任务和主任务一样能点、能滑、能填:一次只派一个时共用主任务的手机屏(主任务这时在等它),并排派的各开一个网页标签页
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
+            val childWorkspace = childSpec.outputWorkspace(workspaceKey)
             val childWeb = if (childSpec.parallelChild) {
                 WebStack.childPort(service, childSpec.id.value, metrics.widthPixels, metrics.heightPixels,
                     metrics.densityDpi, childResources, env.evalHooks.webAssetLoaders)
@@ -125,7 +126,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 webIdleScroll = { IdleScroll(Random.Default) },
                 appPacing = { pace.appPacing() }, appTempo = { pace.of(it).tempo }, appCapped = { pace.capped(it) }, appIdleScroll = { IdleScroll(Random.Default) },
                 vision = visionService, imageOps = BitmapImageOps,
-                sandbox = sandbox, workspace = { workspaceKey.wire }, runSpec = childSpec,
+                sandbox = sandbox, workspace = { childWorkspace.wire }, runSpec = childSpec,
                 conversationId = conversationId, inlineScreen = true,
                 stableRefs = true, deepLinks = speed.deepLinks,
                 adaptiveVision = true,
