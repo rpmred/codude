@@ -125,7 +125,7 @@ class AgentSessionTest {
             assertTrue(normal.definitions().none { it.name.startsWith("agent_") })
             val definitions = tools.definitions().filter { it.name.startsWith("agent_") }
             assertEquals(5, definitions.size)
-            PromptSurface.check("agent-tools", PromptSurface.tools(definitions))
+            PromptSurface.check("agent-tools", PromptSurface.tools(definitions).trimEnd() + "\n")
         }
     }
 

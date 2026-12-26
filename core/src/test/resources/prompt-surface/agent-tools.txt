@@ -17,4 +17,3 @@ Give one active worker additional information. This cannot grant approval or ans
 ## agent_stop
 Stop one background worker in this run. Other workers continue.
 {"type":"object","properties":{"id":{"type":"string","description":"Worker ID."},"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":["id"],"additionalProperties":false}
-
