@@ -538,6 +538,7 @@ class AgentLoop(
             acceptProgress(parsed, step)
             val text = parsed.text
             val cleanParts = cleanReplyParts(reply.parts, text)
+            inbox?.onUsage?.invoke(used.name, reply.usage)
             history += Message(Role.Assistant, cleanParts, Author.Mika).also { caller.noteReply(it, used, reply.usage) }
             val calls = ReplyCalls(reply.parts) { acceptProgress(it, step) }
             note = text.ifEmpty { calls.action?.name ?: note }

@@ -44,7 +44,7 @@ enum class Verb {
     TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStep,
     ScheduleTask,
     PhoneDataRead, PhoneDataWrite, SmsSend,
-    SpawnAgent, AgentList, AgentStart, AgentMessage, AgentStop, AgentDefine, SettingsList, SettingsSet,
+    SpawnAgent, AgentList, AgentStart, AgentMessage, AgentStop, AgentDefine, ManageSwarm, PostMessage, ReadBoard, SwarmWait, SettingsList, SettingsSet,
     SelfStatus, SelfOpenScreen, SelfOpenFile, SelfNotify, SelfCopy,
     SelfOpenBrowser, SelfSearch, SelfSites, SelfLogin, SelfConfirmLogin, SelfFavorites, SelfUserPage,
 }

@@ -1,63 +1,66 @@
 package com.wangzan101.mika.core.swarm
 
+import com.wangzan101.mika.core.agents.AgentSlots
 import com.wangzan101.mika.core.screen.observation.Untrusted
 import kotlinx.coroutines.*
 import java.util.UUID
 
-/** One bounded worker turn. Agents get data only, never an owner control handle. */
 data class WorkerTurn(val text: String, val model: String, val input: Long, val output: Long, val kind: PostKind = PostKind.fyi)
 
 class SwarmScheduler(
     private val id: String,
     private val store: SqliteSwarmStore,
     private val scope: CoroutineScope,
+    private val slots: AgentSlots = AgentSlots(Int.MAX_VALUE),
+    private val changed: () -> Unit = {},
     private val run: suspend (Member, List<String>) -> WorkerTurn,
 ) {
     private val jobs = mutableMapOf<String, Job>()
 
-    /** Called on a state change. Idle members never get a coroutine or a model call. */
+    /** A slot reservation does not mark a worker active. Recheck all limits after admission. */
     @Synchronized fun dispatch() {
         if (!scope.isActive) return
-        for (member in store.members(id)) {
+        val members = store.members(id)
+        for (member in members.filter { it.stopped }) jobs[member.spec.name]?.cancel()
+        for (member in members) {
             val name = member.spec.name
-            if (member.stopped) {
-                jobs[name]?.cancel()
-                continue
-            }
-            if (member.spec.role == MemberRole.coordinator || member.phase != MemberPhase.queued || name in jobs) continue
-            if (!store.begin(id, name)) continue
+            if (member.stopped || member.spec.role == MemberRole.coordinator ||
+                member.phase != MemberPhase.queued || name in jobs) continue
+            val limits = store.limits(id)
+            if (jobs.size >= limits.working || store.used(id) >= limits.tokens) break
             val job = scope.launch(start = CoroutineStart.LAZY) {
-                val turn = UUID.randomUUID().toString()
-                try {
-                    val messages = store.read(id, member.lastRead)
-                    val notes = messages.map { Untrusted.wrap(it.post.body, it.post.author) }
-                    val result = run(member, notes)
-                    ensureActive()
-                    messages.lastOrNull()?.let { store.acknowledge(id, name, it.seq) }
-                    val kind = if (result.text.isBlank()) PostKind.error else result.kind
-                    store.post(id, Post(name, turn, kind, result.text.ifBlank { "empty result" }))
-                    store.finish(id, name, turn, result.input, result.output, result.model)
-                } catch (e: CancellationException) {
-                    store.interrupt(id, name)
-                    throw e
-                } catch (e: Exception) {
-                    store.interrupt(id, name)
-                    throw e
+                slots.working {
+                    if (!store.begin(id, name)) return@working
+                    try {
+                        changed()
+                        val active = store.members(id).single { it.spec.name == name }
+                        val messages = store.read(id, active.lastRead)
+                        val notes = messages.map { Untrusted.wrap(it.post.body, it.post.author) }
+                        val result = run(active, notes)
+                        ensureActive()
+                        store.complete(id, name, UUID.randomUUID().toString(), messages.lastOrNull()?.seq, result)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // A failed post transaction must not advance the cursor or cancel siblings.
+                    } finally {
+                        store.interrupt(id, name)
+                    }
                 }
             }
             jobs[name] = job
             job.invokeOnCompletion {
                 synchronized(this) {
                     jobs.remove(name)
-                    if (it is CancellationException) store.interrupt(id, name)
                     if (scope.isActive) dispatch()
                 }
             }
             job.start()
         }
+        changed()
     }
 
-    fun resize(limits: Limits) {
+    @Synchronized fun resize(limits: Limits) {
         store.resize(id, limits)
         dispatch()
     }

@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">Local swarms</string>
+    <string name="swarm_enable">Allow swarms in new tasks. Workers use model tokens.</string>
+    <string name="swarm_read">Read board</string>
+    <string name="swarm_post">Post message</string>
+    <string name="swarm_wait">Wait for workers</string>
+    <string name="swarm_device">Background slots on this device</string>
+    <string name="swarm_working_limit">Concurrent workers</string>
+    <string name="swarm_members">Member limit</string>
+    <string name="swarm_tokens">Token budget</string>
+    <string name="swarm_model">Model</string>
+    <string name="swarm_idle">Idle</string>
+    <string name="swarm_queued">Queued</string>
+    <string name="swarm_working">Working</string>
+    <string name="swarm_stuck">Needs help</string>
+    <string name="swarm_quota">Quota reached</string>
+    <string name="swarm_stopped">Stopped</string>
+    <string name="swarm_error">Failed</string>
+</resources>

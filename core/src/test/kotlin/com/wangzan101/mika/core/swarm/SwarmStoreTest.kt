@@ -91,4 +91,58 @@ class SwarmStoreTest {
             assertEquals(2, calls.size)
         }
     }
+
+    @Test fun liveLimitsDrainWithoutKillingAndResumeWithoutAnotherPost() = runTest {
+        db().use { sql ->
+            val store = SqliteSwarmStore(sql, "local")
+            store.create("one", "test", "lead", Limits(working = 2))
+            val gates = listOf("a", "b", "c", "d", "e").associateWith { CompletableDeferred<Unit>() }
+            store.add("one", "lead", gates.keys.map { MemberSpec(it, "read", "local") })
+            fun working() = store.members("one").filter { it.phase == MemberPhase.working }.map { it.spec.name }
+            val scheduler = SwarmScheduler("one", store, this) { m, _ ->
+                gates.getValue(m.spec.name).await()
+                WorkerTurn("done", "test", 4, 6)
+            }
+            scheduler.dispatch()
+            testScheduler.runCurrent()
+            assertEquals(listOf("a", "b"), working())
+            scheduler.resize(Limits(working = 1))
+            gates.getValue("a").complete(Unit)
+            testScheduler.runCurrent()
+            assertEquals(listOf("b"), working())
+            scheduler.resize(Limits(working = 3, tokens = 20))
+            testScheduler.runCurrent()
+            assertEquals(listOf("b", "c", "d"), working())
+            for (name in listOf("b", "c", "d")) gates.getValue(name).complete(Unit)
+            testScheduler.runCurrent()
+            assertEquals(40L, store.used("one"))
+            assertTrue(working().isEmpty())
+            assertFalse(store.snapshot("one").busy)
+            scheduler.resize(Limits(working = 1, tokens = 50))
+            testScheduler.runCurrent()
+            assertEquals(listOf("e"), working())
+            gates.getValue("e").complete(Unit)
+            testScheduler.runCurrent()
+            assertEquals(50L, store.used("one"))
+            assertEquals(gates.keys, store.read("one", 0).map { it.post.author }.toSet())
+        }
+    }
+
+    @Test fun failedUsageWriteRollsBackResultAndReadCursorTogether() = runTest {
+        db().use { sql ->
+            val store = SqliteSwarmStore(sql, "local")
+            store.create("one", "test", "lead")
+            store.add("one", "lead", listOf(MemberSpec("worker", "read", "local")))
+            store.post("one", Post("lead", "a", PostKind.fyi, "@worker read"))
+            sql.exec("CREATE TRIGGER full_disk BEFORE INSERT ON usage BEGIN SELECT RAISE(ABORT, 'disk full'); END")
+            val scheduler = SwarmScheduler("one", store, this) { _, _ -> WorkerTurn("lost", "model", 7, 5) }
+            scheduler.dispatch()
+            testScheduler.runCurrent()
+            val worker = store.members("one").single { it.spec.name == "worker" }
+            assertEquals(MemberPhase.error, worker.phase)
+            assertEquals(0L, worker.lastRead)
+            assertEquals(0L, store.used("one"))
+            assertEquals("lead", store.read("one", 0).single().post.author)
+        }
+    }
 }

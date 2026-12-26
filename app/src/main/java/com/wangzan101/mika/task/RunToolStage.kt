@@ -116,11 +116,12 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     // 子任务和主任务一样能点、能滑、能填:一次只派一个时共用主任务的手机屏(主任务这时在等它),并排派的各开一个网页标签页
     val app = service.application as MikaApp
     val background = allowed.backgroundAgents && !runSpec.readOnly && !runSpec.guest && FeatureFlags.get(service).backgroundAgents()
+    val swarm = allowed.backgroundAgents && !runSpec.readOnly && !runSpec.guest && FeatureFlags.get(service).localSwarm()
     val childModels = (listOfNotNull(model, m.light) + m.mainFallbacks + m.lightFallbacks)
         .filter { it.capabilities.toolCalls && it.name.isNotBlank() }.distinctBy { it.name }.associateBy { it.name }
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
-            val selected = if (background) app.childRuns.profile(childSpec.id.value)?.model else null
+            val selected = childSpec.workerModel ?: if (background) app.childRuns.profile(childSpec.id.value)?.model else null
             val childModel = selected?.let { childModels.getValue(it) } ?: model
             val childWorkspace = childSpec.outputWorkspace(workspaceKey)
             val childWeb = if (childSpec.parallelChild) {
@@ -237,10 +238,12 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             else -> channelPeer?.let { peer -> { trigger -> TriggerRuntime.schedule(service, trigger.copy(channelPeer = peer)) } }
         },
         scheduleAdmin = if (allowed.scheduleAdmin) LocalScheduleAdmin(service) else null,
-        childHost = if (background && childRunner != null) com.wangzan101.mika.core.agents.AgentSession(
+        childHost = if ((background || swarm) && childRunner != null) com.wangzan101.mika.core.agents.AgentSession(
             runSpec, inbox, childRunner, kotlinx.coroutines.CoroutineScope(side.coroutineContext + a.tally),
             app.childRuns, app.agentSlots, childModels.keys,
-        ) else childRunner,
+        ).apply {
+            if (swarm) withSwarm(app.swarms.store, app.swarms.defaults(), background, app.swarms::attach)
+        } else childRunner,
         // 用户要求时写下或改写个人技能(和自学收下的放在同一处,设置里立刻能看到)
         personalSkills = memoryRuntime.skills(),
         // 用户在对话里给链接时导入别人的技能(进待确认)

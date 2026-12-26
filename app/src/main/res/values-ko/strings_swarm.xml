@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">기기 내 팀</string>
+    <string name="swarm_enable">새 작업에 팀을 허용합니다. 각 구성원이 모델 토큰을 사용합니다.</string>
+    <string name="swarm_read">게시판 읽기</string>
+    <string name="swarm_post">메시지 게시</string>
+    <string name="swarm_wait">구성원 기다리기</string>
+    <string name="swarm_device">기기의 백그라운드 작업 수</string>
+    <string name="swarm_working_limit">동시 작업 수</string>
+    <string name="swarm_members">구성원 제한</string>
+    <string name="swarm_tokens">토큰 예산</string>
+    <string name="swarm_model">모델</string>
+    <string name="swarm_idle">유휴</string>
+    <string name="swarm_queued">대기 중</string>
+    <string name="swarm_working">작업 중</string>
+    <string name="swarm_stuck">도움 필요</string>
+    <string name="swarm_quota">한도 도달</string>
+    <string name="swarm_stopped">중지됨</string>
+    <string name="swarm_error">실패</string>
+</resources>

@@ -47,6 +47,23 @@ class AgentSession(
     val models: Set<String>,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ChildRunHost {
+    var swarm: com.wangzan101.mika.core.swarm.SwarmSession? = null
+        private set
+    var backgroundEnabled = true
+        private set
+
+    fun withSwarm(
+        store: com.wangzan101.mika.core.swarm.SqliteSwarmStore,
+        limits: com.wangzan101.mika.core.swarm.Limits,
+        background: Boolean,
+        opened: (com.wangzan101.mika.core.swarm.SwarmSession) -> Unit = {},
+    ): AgentSession = apply {
+        check(swarm == null)
+        backgroundEnabled = background
+        swarm = com.wangzan101.mika.core.swarm.SwarmSession(
+            parent, inbox, runner, scope, ledger.controls, slots, models, store, limits, opened)
+    }
+
     private val owner = parent.id.value
     private class Worker(val inbox: RunInbox) {
         var job: Job? = null

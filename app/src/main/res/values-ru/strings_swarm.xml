@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">Локальные группы</string>
+    <string name="swarm_enable">Разрешить группы в новых задачах. Каждый агент расходует токены.</string>
+    <string name="swarm_read">Читать доску</string>
+    <string name="swarm_post">Отправить сообщение</string>
+    <string name="swarm_wait">Ждать участников</string>
+    <string name="swarm_device">Фоновые процессы на устройстве</string>
+    <string name="swarm_working_limit">Одновременных агентов</string>
+    <string name="swarm_members">Лимит участников</string>
+    <string name="swarm_tokens">Бюджет токенов</string>
+    <string name="swarm_model">Модель</string>
+    <string name="swarm_idle">Свободен</string>
+    <string name="swarm_queued">В очереди</string>
+    <string name="swarm_working">В работе</string>
+    <string name="swarm_stuck">Нужна помощь</string>
+    <string name="swarm_quota">Лимит исчерпан</string>
+    <string name="swarm_stopped">Остановлен</string>
+    <string name="swarm_error">Ошибка</string>
+</resources>

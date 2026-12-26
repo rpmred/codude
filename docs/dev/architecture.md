@@ -849,3 +849,5 @@ REST 和长连接都经 `NetProxy`。
 - **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。
 
 共享协作存储通过 `RemoteSwarmStore` 连接 `companions/swarm`，测试入口为 `tools/check-swarm.sh`。PostgreSQL 独占租约时间和写入顺序的判定。
+
+- 本机协作由 SwarmHub 接入 AgentSession。SwarmScheduler 先等设备槽位，再检查该组的预算和人数。SQLite 同一事务提交回合的已读位点、结果和用量。界面查看日志不推进成员的已读位点。

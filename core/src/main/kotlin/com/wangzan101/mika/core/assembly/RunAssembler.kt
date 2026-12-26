@@ -36,7 +36,14 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
             (spec.capabilities == null || AGENTS in spec.capabilities)) {
             capabilities += AgentCapability
         }
-        val general = GeneralGroup.tools.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
+        if (!child && !readOnly && !spec.guest && spec.provenance.ownerTask &&
+            (spec.capabilities == null || "swarm" in spec.capabilities)) {
+            capabilities += com.wangzan101.mika.core.swarm.SwarmCapability
+        }
+        // 仅评阅协作记录的成员不读取设备、知识库或对话历史。
+        val boardOnly = child && readOnly && spec.capabilities?.isEmpty() == true
+        val hasScreen = capabilities.any { it.surface != null }
+        val general = GeneralGroup.tools.filterNot { boardOnly || (!hasScreen && it.withScreens) }.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
             .filterNot { spec.provenance.attendance == Attendance.Unattended &&
             it.verb in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser, Verb.ScheduleTask, Verb.ProfileEdit, Verb.SkillSave, Verb.SkillImport, Verb.MemoryEdit) }
             .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.SkillSave, Verb.SkillImport,

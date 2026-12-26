@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">本机协作</string>
+    <string name="swarm_enable">允许新任务使用协作。成员会消耗模型额度。</string>
+    <string name="swarm_read">查看留言板</string>
+    <string name="swarm_post">发布消息</string>
+    <string name="swarm_wait">等待成员</string>
+    <string name="swarm_device">本机后台并发数</string>
+    <string name="swarm_working_limit">同时工作的成员数</string>
+    <string name="swarm_members">成员上限</string>
+    <string name="swarm_tokens">令牌预算</string>
+    <string name="swarm_model">模型</string>
+    <string name="swarm_idle">空闲</string>
+    <string name="swarm_queued">排队中</string>
+    <string name="swarm_working">工作中</string>
+    <string name="swarm_stuck">需要帮助</string>
+    <string name="swarm_quota">额度已用完</string>
+    <string name="swarm_stopped">已停止</string>
+    <string name="swarm_error">失败</string>
+</resources>

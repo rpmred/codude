@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">Tim lokal</string>
+    <string name="swarm_enable">Izinkan tim di tugas baru. Setiap anggota memakai token model.</string>
+    <string name="swarm_read">Baca papan</string>
+    <string name="swarm_post">Kirim pesan</string>
+    <string name="swarm_wait">Tunggu anggota</string>
+    <string name="swarm_device">Slot latar belakang di perangkat</string>
+    <string name="swarm_working_limit">Anggota yang bekerja bersamaan</string>
+    <string name="swarm_members">Batas anggota</string>
+    <string name="swarm_tokens">Anggaran token</string>
+    <string name="swarm_model">Model</string>
+    <string name="swarm_idle">Siaga</string>
+    <string name="swarm_queued">Mengantre</string>
+    <string name="swarm_working">Bekerja</string>
+    <string name="swarm_stuck">Perlu bantuan</string>
+    <string name="swarm_quota">Kuota habis</string>
+    <string name="swarm_stopped">Berhenti</string>
+    <string name="swarm_error">Gagal</string>
+</resources>

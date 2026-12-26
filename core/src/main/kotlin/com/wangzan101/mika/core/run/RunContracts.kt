@@ -29,6 +29,7 @@ data class RunSpec(
     val replay: Boolean = true,
     /** 由同一批次并行派发的子任务，宿主为它单独分配有状态的资源。 */
     val parallelChild: Boolean = false,
+    val workerModel: String? = null,
     val preauthorizedCallNumber: String? = null,
     /** 数据来源的 Run 只管这一个小应用：miniapp 工具只认这个 id，不给 miniapp_save；null 不限。 */
     val miniappScope: String? = null,

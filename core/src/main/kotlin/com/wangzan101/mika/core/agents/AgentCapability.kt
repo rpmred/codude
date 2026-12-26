@@ -30,7 +30,7 @@ private class AgentToolImpl(
     override val entry: Entry? = null,
     private val action: AgentSession.(Args) -> JsonObject,
 ) : AgentTool {
-    override fun available(ctx: ToolContext) = ctx.config.childHost is AgentSession
+    override fun available(ctx: ToolContext) = (ctx.config.childHost as? AgentSession)?.backgroundEnabled == true
     override val capability = AGENTS
     override val offScreen = true
     override val needsResultRead = false

@@ -725,6 +725,12 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    var showSwarm by rememberSaveable { mutableStateOf(false) }
+    if (showSwarm) {
+        BackHandler { showSwarm = false }
+        com.wangzan101.mika.swarm.ui.SwarmScreen { showSwarm = false }
+        return
+    }
     PageScaffold(stringResource(R.string.settings_advanced), onBack, scrollState = scrollState) {
         val sandboxRow = sandbox?.takeIf { it !is SandboxStatus.Unsupported }
         if (pluginsCount != null || sandboxRow != null || showRoot) {
@@ -762,6 +768,9 @@ fun AdvancedSettingsContent(
             ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
                 first = take(), onClick = { setBackground(!background) }) {
                 MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.swarm_title), first = take(), onClick = { showSwarm = true }) {
+                RowChevron()
             }
             proxy?.let {
                 ListRow(MikaIcons.Cloud, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {

@@ -1,0 +1,1 @@
+List or manage workers for this task. Names cannot be reused after stop. Use verifier for evidence checks, monitor to find blocked work and narrator for summaries. Choose only listed models. If a member is stuck or over quota, ask the owner before proceeding.

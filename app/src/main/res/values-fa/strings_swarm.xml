@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">تیم‌های محلی</string>
+    <string name="swarm_enable">اجازه به تیم‌ها در کارهای جدید. هر عضو توکن مدل مصرف می‌کند.</string>
+    <string name="swarm_read">خواندن تابلو</string>
+    <string name="swarm_post">ارسال پیام</string>
+    <string name="swarm_wait">انتظار برای اعضا</string>
+    <string name="swarm_device">ظرفیت پس‌زمینه دستگاه</string>
+    <string name="swarm_working_limit">اعضای هم‌زمان</string>
+    <string name="swarm_members">سقف اعضا</string>
+    <string name="swarm_tokens">بودجه توکن</string>
+    <string name="swarm_model">مدل</string>
+    <string name="swarm_idle">آزاد</string>
+    <string name="swarm_queued">در صف</string>
+    <string name="swarm_working">در حال کار</string>
+    <string name="swarm_stuck">نیاز به کمک</string>
+    <string name="swarm_quota">اتمام سهمیه</string>
+    <string name="swarm_stopped">متوقف</string>
+    <string name="swarm_error">ناموفق</string>
+</resources>

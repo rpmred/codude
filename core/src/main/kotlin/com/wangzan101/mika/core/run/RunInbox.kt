@@ -53,6 +53,8 @@ class RunInbox {
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
     }
 
+    internal var onUsage: ((String, com.wangzan101.mika.core.model.Usage?) -> Unit)? = null
+
     private val workers = mutableSetOf<String>()
     private val delivered = mutableSetOf<String>()
     private val readyToFinish = MutableStateFlow(true)
@@ -63,6 +65,11 @@ class RunInbox {
     }
 
     internal suspend fun awaitAgentOrInput() { readyToFinish.first { it } }
+
+    internal fun releaseAgent(id: String) = synchronized(lock) {
+        workers.remove(id)
+        readyToFinish.value = workers.isEmpty() || steers.isNotEmpty()
+    }
 
     internal fun wake(id: String, text: String): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) return InputReceipt.Closed

@@ -5,7 +5,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** The same connection serializes a member's park decision with posts that wake it. */
-class SqliteSwarmStore(private val db: SqlDb, private val node: String) : SwarmStore {
+class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
     init {
         require(node.isNotBlank())
         db.tx {
@@ -37,7 +37,7 @@ class SqliteSwarmStore(private val db: SqlDb, private val node: String) : SwarmS
         insert(id, MemberSpec(coordinator, title, node, MemberRole.coordinator), MemberPhase.idle)
     }
 
-    private fun limits(id: String) = Json.decodeFromString<Limits>(
+    fun limits(id: String) = Json.decodeFromString<Limits>(
         db.query("SELECT limits FROM swarms WHERE id=?", listOf(id)).rows.single().single() as String)
 
     private fun active(id: String, name: String) =
@@ -50,9 +50,9 @@ class SqliteSwarmStore(private val db: SqlDb, private val node: String) : SwarmS
     override fun add(id: String, actor: String, members: List<MemberSpec>) = db.tx {
         coordinator(id, actor)
         val current = members(id)
-        require(current.count { !it.stopped } + members.size <= limits(id).members)
+        require(members.isNotEmpty() && current.count { !it.stopped } + members.size <= limits(id).members)
         for (spec in members) {
-            require(spec.role != MemberRole.coordinator)
+            require(spec.role != MemberRole.coordinator && current.none { it.spec.name == spec.name })
             insert(id, spec, MemberPhase.queued)
         }
     }
@@ -78,8 +78,8 @@ class SqliteSwarmStore(private val db: SqlDb, private val node: String) : SwarmS
         db.exec("INSERT INTO messages(swarm,seq,author,request_id,post) VALUES(?,?,?,?,?)",
             listOf(id, seq, post.author, post.requestId, Json.encodeToString(post)))
         for (target in post.targets(members(id))) {
-            db.exec("""UPDATE members SET nudged=?, phase=CASE WHEN phase='idle' THEN 'queued' ELSE phase END
-                WHERE swarm=? AND name=? AND stopped=0""", listOf(seq, id, target))
+            db.exec("""UPDATE members SET nudged=?, phase=CASE WHEN phase='idle' OR (phase='stuck' AND ?=1) THEN 'queued' ELSE phase END
+                WHERE swarm=? AND name=? AND stopped=0""", listOf(seq, if (author.spec.role == MemberRole.coordinator) 1 else 0, id, target))
         }
         val phase = when (post.kind) {
             PostKind.quota -> MemberPhase.quota
@@ -133,13 +133,37 @@ class SqliteSwarmStore(private val db: SqlDb, private val node: String) : SwarmS
             WHERE swarm=? AND name=? AND phase='working'""", listOf(id, name))
     }
 
+    fun used(id: String) = db.query("SELECT used FROM swarms WHERE id=?", listOf(id)).rows.single().single() as Long
+
+    fun snapshot(id: String) = db.tx {
+        val head = db.query("SELECT head FROM swarms WHERE id=?", listOf(id)).rows.single().single() as Long
+        BoardState(members(id), limits(id), used(id), head)
+    }
+
+    fun archive() = db.query("SELECT id,title FROM swarms ORDER BY rowid DESC").rows.associate {
+        it[0] as String to it[1] as String
+    }
+
+    /** Called once at process startup. A vanished worker may already have performed a side effect. */
+    fun recover() {
+        db.exec("""UPDATE members SET phase=CASE WHEN stopped=1 THEN 'stopped' ELSE 'error' END
+            WHERE phase IN ('working','queued')""")
+    }
+
+    internal fun complete(id: String, name: String, turn: String, through: Long?, result: WorkerTurn) = db.tx {
+        if (through != null) acknowledge(id, name, through)
+        val kind = if (result.text.isBlank()) PostKind.error else result.kind
+        post(id, Post(name, turn, kind, result.text.ifBlank { "empty result" }))
+        finish(id, name, turn, result.input, result.output, result.model)
+    }
+
     fun resize(id: String, limits: Limits) {
         db.exec("UPDATE swarms SET limits=? WHERE id=?", listOf(Json.encodeToString(limits), id))
     }
 
     fun begin(id: String, name: String): Boolean = db.tx {
         val limits = limits(id)
-        val used = db.query("SELECT used FROM swarms WHERE id=?", listOf(id)).rows.single().single() as Long
+        val used = used(id)
         val all = members(id)
         if (used >= limits.tokens || all.count { it.phase == MemberPhase.working } >= limits.working) return@tx false
         val member = all.single { it.spec.name == name }

@@ -1,0 +1,19 @@
+<resources>
+    <string name="swarm_title">Equipos locales</string>
+    <string name="swarm_enable">Permitir equipos en tareas nuevas. Cada agente consume tokens.</string>
+    <string name="swarm_read">Leer el tablero</string>
+    <string name="swarm_post">Publicar mensaje</string>
+    <string name="swarm_wait">Esperar al equipo</string>
+    <string name="swarm_device">Procesos en segundo plano en este dispositivo</string>
+    <string name="swarm_working_limit">Agentes simultáneos</string>
+    <string name="swarm_members">Límite de miembros</string>
+    <string name="swarm_tokens">Presupuesto de tokens</string>
+    <string name="swarm_model">Modelo</string>
+    <string name="swarm_idle">Inactivo</string>
+    <string name="swarm_queued">En cola</string>
+    <string name="swarm_working">En curso</string>
+    <string name="swarm_stuck">Necesita ayuda</string>
+    <string name="swarm_quota">Cuota agotada</string>
+    <string name="swarm_stopped">Detenido</string>
+    <string name="swarm_error">Error</string>
+</resources>
