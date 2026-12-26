@@ -1,0 +1,80 @@
+package com.wangzan101.mika.core.swarm
+
+import com.wangzan101.mika.core.run.record.Redactor
+import kotlinx.serialization.json.*
+import okhttp3.HttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/** All calls are blocking and belong on an IO dispatcher. Device keys must never follow redirects. */
+class RemoteSwarmStore(
+    endpoint: HttpUrl, private val deviceKey: String, client: OkHttpClient = OkHttpClient(),
+) : SwarmStore {
+    private val url = endpoint.newBuilder().encodedPath("/v1/swarm").query(null).fragment(null).build()
+    private val http = client.newBuilder().followRedirects(false).followSslRedirects(false)
+        .retryOnConnectionFailure(false).callTimeout(15, TimeUnit.SECONDS).build()
+    private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
+
+    init {
+        require(url.isHttps && url.username.isEmpty() && url.password.isEmpty())
+        require(deviceKey.isNotBlank())
+    }
+
+    private fun call(id: String, op: String, fields: JsonObjectBuilder.() -> Unit = {}): JsonObject {
+        val body = buildJsonObject { put("op", op); put("swarm", id); fields() }
+        val request = Request.Builder().url(url).header("X-Device-Key", deviceKey)
+            .post(body.toString().toRequestBody("application/json".toMediaType())).build()
+        return http.newCall(request).execute().use {
+            if (!it.isSuccessful) throw IOException("swarm $op failed (HTTP ${it.code})")
+            json.parseToJsonElement(checkNotNull(it.body).string()).jsonObject
+        }
+    }
+
+    override fun create(id: String, title: String, coordinator: String, limits: Limits) {
+        call(id, "create") {
+            put("title", Redactor.text(title))
+            put("actor", coordinator)
+            put("limits", json.encodeToJsonElement(limits))
+        }
+    }
+
+    override fun add(id: String, actor: String, members: List<MemberSpec>) {
+        call(id, "add") {
+            put("actor", actor)
+            put("members", json.encodeToJsonElement(members.map { it.copy(brief = Redactor.text(it.brief)) }))
+        }
+    }
+
+    override fun members(id: String): List<Member> = json.decodeFromJsonElement(call(id, "members").getValue("members"))
+
+    override fun post(id: String, post: Post) = call(id, "post") {
+        put("actor", post.author)
+        put("requestId", post.requestId)
+        put("kind", post.kind.name)
+        put("body", Redactor.text(post.body))
+        put("channel", post.channel)
+    }.getValue("seq").jsonPrimitive.long
+
+    override fun read(id: String, after: Long, count: Int): List<Message> =
+        json.decodeFromJsonElement(call(id, "read") { put("after", after); put("count", count) }.getValue("messages"))
+
+    override fun acknowledge(id: String, member: String, through: Long) {
+        call(id, "ack") { put("actor", member); put("through", through) }
+    }
+
+    override fun park(id: String, member: String) =
+        call(id, "park") { put("actor", member) }.getValue("parked").jsonPrimitive.boolean
+
+    override fun control(id: String, actor: String, member: String, stop: Boolean, model: String) {
+        call(id, "control") {
+            put("actor", actor)
+            put("member", member)
+            put("stop", stop)
+            put("model", model)
+        }
+    }
+}

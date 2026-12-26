@@ -847,3 +847,5 @@ REST 和长连接都经 `NetProxy`。
   存储拿 `PlainData.codec(旧别名)` 当 `KeyCipher`:写明文,读时先按旧密钥解一次;启动时 `PlainData.migrate` 把旧密文改写成明文、删掉旧密钥。应用内备份按别名取 `PlainData.cipher`,这几份进出都是明文。
   排除:密钥库加密的秘密(换机解不开)、通知原文、通话录音、沙箱、语音包、文件库附件、WebView 数据;云备份另不带 `runs/`(大小上限)。
 - **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。
+
+共享协作存储通过 `RemoteSwarmStore` 连接 `companions/swarm`，测试入口为 `tools/check-swarm.sh`。PostgreSQL 独占租约时间和写入顺序的判定。
