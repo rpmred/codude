@@ -65,6 +65,7 @@
 | 组 | 包 |
 |---|---|
 | `agent/` | 主循环、上下文、压缩、停止规则;一轮对话里生成的音频、图片、视频记录(`GeneratedAudio` 等) |
+| `swarm/` | 协作日志、成员、按未读消息唤醒和工作额度。SQLite 实现共用安卓与 JVM 的 SqlDb 接口。 |
 | `run/` | 运行契约、子任务、资源协调;`run/record/` 运行事件,`run/trace/` 追踪 |
 | `tool/`、`general/`、`action/` | 工具引擎与插件工具;通用工具;唯一执行入口 |
 | `capability/`、`assembly/`、`cap/<能力>/` | 能力接口;装配层;各能力(含 `cap/wechat/`、`cap/telegram/`、`cap/discord/`、`cap/slack/` 的协议客户端) |
