@@ -28,7 +28,7 @@
 
                        m u l t i   a g e n t   c o o r d i n a t i o n
 
-                       one job. a whole crew. nobody steps on nobody.
+                       one job. a swarm. coordinated.
 
           leases // inboxes // takeover // sqlite on the phone // postgres over tls
 ```
