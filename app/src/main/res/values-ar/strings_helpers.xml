@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">أسئلة منفصلة وعمليات مساعدة</string>
+    <string name="helpers_question">سؤال منفصل دون السجل</string>
+    <string name="helpers_detail">شغل أمرًا موثوقًا دون اتصال. قد يعدل الملفات ويستمر بعد مغادرة الصفحة.</string>
+    <string name="team_goal">المراجعة حتى تحقيق الهدف</string>
+</resources>

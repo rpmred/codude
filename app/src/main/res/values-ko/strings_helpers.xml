@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">별도 질문 및 보조 프로세스</string>
+    <string name="helpers_question">기록 없이 별도로 질문</string>
+    <string name="helpers_detail">신뢰하는 명령을 오프라인으로 실행합니다. 파일을 변경할 수 있으며 페이지를 떠나도 계속됩니다.</string>
+    <string name="team_goal">목표를 달성할 때까지 수정</string>
+</resources>

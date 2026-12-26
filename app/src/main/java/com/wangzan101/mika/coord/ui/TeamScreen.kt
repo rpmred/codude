@@ -50,7 +50,7 @@ internal fun TeamScreen(back: () -> Unit) {
                 MikaSwitch(enabled, { controller.enabled = it; enabled = it }, Modifier.testTag("teams"), enabled = !running)
             }
             if (enabled) {
-                val choices = mapOf("code" to R.string.teams_code, "light" to R.string.teams_light,
+                val choices = mapOf("goal" to R.string.team_goal, "code" to R.string.teams_code, "light" to R.string.teams_light,
                     "document" to R.string.teams_document, "research" to R.string.teams_research, "errands" to R.string.teams_errands)
                 for ((key, label) in choices) Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected == key, { selected = key }, enabled = !running)

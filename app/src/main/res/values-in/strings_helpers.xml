@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">Pertanyaan terpisah dan proses bantu</string>
+    <string name="helpers_question">Tanya tanpa riwayat</string>
+    <string name="helpers_detail">Jalankan perintah tepercaya tanpa jaringan. Perintah bisa mengubah berkas dan berlanjut setelah halaman ditutup.</string>
+    <string name="team_goal">Revisi hingga tujuan tercapai</string>
+</resources>

@@ -27,6 +27,9 @@ object TeamTemplates {
     })
 
     val all = mapOf(
+        "goal" to plan("Work toward the owner's stated completion condition. Revise the prior draft using review feedback. " +
+            "State unmet conditions honestly. Work only with supplied information.",
+            "Approve only if the stated completion condition is fully satisfied. Otherwise identify what remains and how to revise."),
         "code" to plan("Develop the patch and explain the tests that would distinguish it from the original.",
             "Inspect the patch for incorrect behavior, data loss and missing boundary cases.",
             "Identify requirements, affected interfaces and reproducible failure cases."),

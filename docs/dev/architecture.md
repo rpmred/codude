@@ -871,3 +871,5 @@ REST 和长连接都经 `NetProxy`。
 - TriggerDefinition.conversationFor 从时段键计算本次执行的对话编号。TriggerSpec 和计划编辑器保存开关，派发、重启与未确认记录走同一路径。
 
 - PluginInstaller.Review 固定归档，确认后发布。PluginRegistry 提供任务级 MCP 配置、角色和钩子，不复制到用户自己的注册项中。RunHooks 连接 AgentLoop、ModelCaller 和 ToolDispatcher，前置阻断，后置出错停止后续动作。
+
+- Helpers 以独立模型会话回答旁问。HelperJobs 单独保存机主新建的后台命令，复用 SandboxJobs 的输出泵和关停流程。项目规则由 SkillDiscovery.projectRules 解析。

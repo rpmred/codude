@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">Câu hỏi riêng và tiến trình phụ</string>
+    <string name="helpers_question">Hỏi riêng không kèm lịch sử</string>
+    <string name="helpers_detail">Chạy lệnh tin cậy ngoại tuyến. Lệnh có thể sửa tệp và tiếp tục sau khi rời trang.</string>
+    <string name="team_goal">Sửa đến khi đạt mục tiêu</string>
+</resources>

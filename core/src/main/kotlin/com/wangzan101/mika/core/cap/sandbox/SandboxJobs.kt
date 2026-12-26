@@ -25,6 +25,8 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
     @Synchronized fun add(command: String, process: SandboxProcess): Job =
         Job("job${++seq}", command, process, keepBytes).also { jobs[it.id] = it; it.start() }
 
+    @Synchronized fun discardFinished() { jobs.entries.removeAll { !it.value.running } }
+
     @Synchronized fun get(id: String): Job? = jobs[id]
 
     @Synchronized fun all(): List<Job> = jobs.values.toList()
@@ -126,5 +128,36 @@ internal class SandboxJobs(private val max: Int = MAX_JOBS, private val keepByte
                 }
             }
         }
+    }
+}
+
+
+/** Separate from the per-task job table. Only explicit owner actions can create or stop these. */
+class HelperJobs {
+    private val jobs = SandboxJobs(keepBytes = 65536)
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    data class Snapshot(val id: String, val command: String, val running: Boolean, val stopped: Boolean,
+                        val exit: Int?, val output: String)
+
+    suspend fun start(command: String, open: suspend () -> SandboxProcess) {
+        lock.lock()
+        try {
+            check(command.isNotBlank() && !jobs.full())
+            val process = open()
+            try {
+                process.stdin.close()
+                jobs.add(command, process)
+            } catch (e: Throwable) {
+                process.close()
+                throw e
+            }
+        } finally { lock.unlock() }
+    }
+
+    fun stop(id: String) { jobs.get(id)?.stop() }
+    fun clear() { jobs.discardFinished() }
+    fun snapshots() = jobs.all().map { job ->
+        val tail = job.read((job.totalBytes - 4096).coerceAtLeast(0), 4096).first
+        Snapshot(job.id, job.command, job.running, job.stopped, job.exitCode, tail.decodeToString())
     }
 }

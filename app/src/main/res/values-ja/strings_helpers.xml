@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">別の質問と補助プロセス</string>
+    <string name="helpers_question">履歴なしで別に質問</string>
+    <string name="helpers_detail">信頼できるコマンドをオフラインで実行します。ファイルを変更でき、画面を離れても続きます。</string>
+    <string name="team_goal">指定の目標を満たすまで修正</string>
+</resources>

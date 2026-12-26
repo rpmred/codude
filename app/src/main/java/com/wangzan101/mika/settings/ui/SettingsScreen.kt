@@ -731,6 +731,12 @@ fun AdvancedSettingsContent(
         com.wangzan101.mika.coord.ui.SourcesScreen { sources = false }
         return
     }
+    var helpers by rememberSaveable { mutableStateOf(false) }
+    if (helpers) {
+        BackHandler { helpers = false }
+        com.wangzan101.mika.coord.ui.HelpersScreen { helpers = false }
+        return
+    }
     var teams by rememberSaveable { mutableStateOf(false) }
     if (teams) {
         BackHandler { teams = false }
@@ -799,6 +805,9 @@ fun AdvancedSettingsContent(
                 MikaSwitch(checks, ::checkSources, Modifier.testTag("check-sources"))
             }
             ListRow(null, stringResource(R.string.sources_title), first = take(), onClick = { sources = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.helpers_title), first = take(), onClick = { helpers = true }) {
                 RowChevron()
             }
             ListRow(null, stringResource(R.string.teams_title), first = take(), onClick = { teams = true }) {

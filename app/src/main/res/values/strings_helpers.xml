@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">Side questions and helpers</string>
+    <string name="helpers_question">Ask separately without chat history</string>
+    <string name="helpers_detail">Run a trusted command offline in a project. It can change files and continues after you leave this page.</string>
+    <string name="team_goal">Revise until the stated goal is met</string>
+</resources>
