@@ -16,4 +16,12 @@
     <string name="swarm_quota">Cuota agotada</string>
     <string name="swarm_stopped">Detenido</string>
     <string name="swarm_error">Error</string>
+    <string name="swarm_remote">Equipos remotos</string>
+    <string name="swarm_disclosure">Los mensajes y resultados van a este servidor. Al iniciar un agente, podrá usar tus modelos y compartir la nota con el equipo.</string>
+    <string name="swarm_create">Crear o abrir como propietario</string>
+    <string name="swarm_note">Nota opcional para el equipo</string>
+    <string name="swarm_disconnect">Desconectar este teléfono</string>
+    <string name="swarm_invite">Crear invitación</string>
+    <string name="swarm_revoke">Revocar el dispositivo elegido</string>
+    <string name="swarm_move">Mover al dispositivo elegido</string>
 </resources>

@@ -16,4 +16,12 @@
     <string name="swarm_quota">Quota reached</string>
     <string name="swarm_stopped">Stopped</string>
     <string name="swarm_error">Failed</string>
+    <string name="swarm_remote">Remote swarms</string>
+    <string name="swarm_disclosure">Messages and results go to this server. Starting a worker lets it use your configured models and share the note below with this team.</string>
+    <string name="swarm_create">Create or open as owner</string>
+    <string name="swarm_note">Optional note for this team</string>
+    <string name="swarm_disconnect">Disconnect this phone</string>
+    <string name="swarm_invite">Create invitation</string>
+    <string name="swarm_revoke">Revoke selected device</string>
+    <string name="swarm_move">Move to selected device</string>
 </resources>

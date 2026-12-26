@@ -81,6 +81,12 @@ class RemoteSwarmStore(
         }
     }
 
+    fun snapshot(id: String): BoardState {
+        val data = call(id, "members")
+        return BoardState(json.decodeFromJsonElement(data.getValue("members")), json.decodeFromJsonElement(data.getValue("limits")),
+            data.getValue("used").jsonPrimitive.long, data.getValue("head").jsonPrimitive.long)
+    }
+
     override fun members(id: String): List<Member> = json.decodeFromJsonElement(call(id, "members").getValue("members"))
 
     override fun post(id: String, post: Post) = call(id, "post") {

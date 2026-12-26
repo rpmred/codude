@@ -16,4 +16,12 @@
     <string name="swarm_quota">Cota esgotada</string>
     <string name="swarm_stopped">Parado</string>
     <string name="swarm_error">Falha</string>
+    <string name="swarm_remote">Equipes remotas</string>
+    <string name="swarm_disclosure">Mensagens e resultados vão para este servidor. Ao iniciar o agente, ele poderá usar seus modelos e compartilhar a nota com a equipe.</string>
+    <string name="swarm_create">Criar ou abrir como proprietário</string>
+    <string name="swarm_note">Nota opcional para a equipe</string>
+    <string name="swarm_disconnect">Desconectar este telefone</string>
+    <string name="swarm_invite">Criar convite</string>
+    <string name="swarm_revoke">Revogar dispositivo selecionado</string>
+    <string name="swarm_move">Mover para o dispositivo selecionado</string>
 </resources>

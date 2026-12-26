@@ -30,6 +30,12 @@ import java.util.UUID
 fun SwarmScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val hub = (context.applicationContext as MikaApp).swarms
+    var remote by remember { mutableStateOf(false) }
+    if (remote) {
+        BackHandler { remote = false }
+        RemoteScreen { remote = false }
+        return
+    }
     val flags = remember { FeatureFlags.get(context) }
     var enabled by remember { mutableStateOf(flags.localSwarm()) }
     val sessions by hub.live.collectAsState()
@@ -49,6 +55,7 @@ fun SwarmScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.swarm_enable), Modifier.weight(1f))
                 MikaSwitch(enabled, { flags.setLocalSwarm(it); enabled = it }, Modifier.testTag("swarm-enabled"))
             }
+            TextButton({ remote = true }, Modifier.testTag("remote-swarm")) { Text(stringResource(R.string.swarm_remote)) }
             LimitsEditor(hub.defaults(), hub.deviceLimit()) { limits, device -> hub.configure(limits, device!!) }
             for ((key, title) in history) {
                 HorizontalDivider()
@@ -59,7 +66,7 @@ fun SwarmScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LimitsEditor(initial: Limits, device: Int? = null, save: (Limits, Int?) -> Unit) {
+internal fun LimitsEditor(initial: Limits, device: Int? = null, save: (Limits, Int?) -> Unit) {
     var working by remember(initial) { mutableStateOf(initial.working.toString()) }
     var members by remember(initial) { mutableStateOf(initial.members.toString()) }
     var tokens by remember(initial) { mutableStateOf(initial.tokens.toString()) }
@@ -83,7 +90,7 @@ private fun LimitsEditor(initial: Limits, device: Int? = null, save: (Limits, In
 }
 
 @Composable
-private fun rememberAction(): (() -> Unit) -> Unit {
+internal fun rememberAction(): (() -> Unit) -> Unit {
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
     if (failed) Text(stringResource(R.string.swarm_error), color = MaterialTheme.colorScheme.error)

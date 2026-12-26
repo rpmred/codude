@@ -16,4 +16,12 @@
     <string name="swarm_quota">上限に到達</string>
     <string name="swarm_stopped">停止済み</string>
     <string name="swarm_error">失敗</string>
+    <string name="swarm_remote">リモートチーム</string>
+    <string name="swarm_disclosure">メッセージと結果はこのサーバーに送信されます。起動したエージェントは設定済みモデルを使用し、下記のメモをチームと共有できます。</string>
+    <string name="swarm_create">所有者として作成または開く</string>
+    <string name="swarm_note">チーム用メモ（任意）</string>
+    <string name="swarm_disconnect">この端末を切断</string>
+    <string name="swarm_invite">招待を作成</string>
+    <string name="swarm_revoke">選択した端末を無効化</string>
+    <string name="swarm_move">選択した端末に移動</string>
 </resources>

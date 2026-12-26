@@ -16,4 +16,12 @@
     <string name="swarm_quota">Лимит исчерпан</string>
     <string name="swarm_stopped">Остановлен</string>
     <string name="swarm_error">Ошибка</string>
+    <string name="swarm_remote">Удалённые группы</string>
+    <string name="swarm_disclosure">Сообщения и результаты отправляются на сервер. Запуск агента разрешает ему использовать ваши модели и делиться заметкой с группой.</string>
+    <string name="swarm_create">Создать или открыть как владелец</string>
+    <string name="swarm_note">Заметка для группы (необязательно)</string>
+    <string name="swarm_disconnect">Отключить этот телефон</string>
+    <string name="swarm_invite">Создать приглашение</string>
+    <string name="swarm_revoke">Отозвать доступ устройства</string>
+    <string name="swarm_move">Перенести на выбранное устройство</string>
 </resources>

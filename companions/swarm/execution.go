@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -22,12 +23,18 @@ func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap 
 		}
 		return reply{"turn": turn, "body": body}, err
 	}
+	var fingerprint []byte
 	if q.Op == "save" {
+		data, err := json.Marshal(q)
+		if err != nil {
+			return nil, invalid
+		}
+		fingerprint = digest(string(data))
 		// A retry after a lost response may arrive after expiry. Only an exact replay is accepted.
 		var same bool
-		err = tx.QueryRow(ctx, `SELECT t.node_id=$3 AND t.epoch=$4 AND t.body=$5 AND u.input_tokens=$6 AND u.output_tokens=$7
+		err = tx.QueryRow(ctx, `SELECT t.node_id=$3 AND t.epoch=$4 AND t.body=$5 AND u.input_tokens=$6 AND u.output_tokens=$7 AND t.request_hash IS NOT DISTINCT FROM $10
     FROM turns t JOIN usage u ON u.turn_id=t.turn AND u.swarm_id=$8 AND u.member=$9
-    WHERE t.conversation_id=$1 AND t.turn=$2`, conversation, q.Turn, node, q.Epoch, q.Body, q.Input, q.Output, q.Swarm, q.Actor).Scan(&same)
+    WHERE t.conversation_id=$1 AND t.turn=$2`, conversation, q.Turn, node, q.Epoch, q.Body, q.Input, q.Output, q.Swarm, q.Actor, fingerprint).Scan(&same)
 		if err == nil {
 			if same {
 				return reply{"turn": q.Turn}, nil
@@ -111,10 +118,10 @@ func execute(ctx context.Context, tx pgx.Tx, node, owner string, q request, cap 
 	if q.Op != "save" || q.Input < 0 || q.Output < 0 || q.Turn < 1 || q.Body == "" {
 		return nil, invalid
 	}
-	tag, err := tx.Exec(ctx, `INSERT INTO turns(conversation_id,turn,epoch,node_id,body)
- SELECT $1,$2,$3,$4,$5 FROM executions WHERE conversation_id=$1 AND epoch=$3 AND node_id=$4 AND NOT closed
+	tag, err := tx.Exec(ctx, `INSERT INTO turns(conversation_id,turn,epoch,node_id,body,request_hash)
+ SELECT $1,$2,$3,$4,$5,$6 FROM executions WHERE conversation_id=$1 AND epoch=$3 AND node_id=$4 AND NOT closed
   AND lease_until>clock_timestamp() AND $2=(SELECT coalesce(max(turn),0)+1 FROM turns WHERE conversation_id=$1)`,
-		conversation, q.Turn, q.Epoch, node, q.Body)
+		conversation, q.Turn, q.Epoch, node, q.Body, fingerprint)
 	if err != nil {
 		return nil, err
 	}

@@ -16,4 +16,12 @@
     <string name="swarm_quota">Kota doldu</string>
     <string name="swarm_stopped">Durduruldu</string>
     <string name="swarm_error">Başarısız</string>
+    <string name="swarm_remote">Uzak ekipler</string>
+    <string name="swarm_disclosure">İletiler ve sonuçlar bu sunucuya gider. Aracıyı başlatmak, modellerinizi kullanmasına ve aşağıdaki notu ekiple paylaşmasına izin verir.</string>
+    <string name="swarm_create">Sahip olarak oluştur veya aç</string>
+    <string name="swarm_note">İsteğe bağlı ekip notu</string>
+    <string name="swarm_disconnect">Bu telefonun bağlantısını kes</string>
+    <string name="swarm_invite">Davet oluştur</string>
+    <string name="swarm_revoke">Seçilen cihazın iznini iptal et</string>
+    <string name="swarm_move">Seçilen cihaza taşı</string>
 </resources>

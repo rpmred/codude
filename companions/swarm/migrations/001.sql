@@ -38,3 +38,4 @@ CREATE TABLE IF NOT EXISTS usage(
  FOREIGN KEY(swarm_id,member) REFERENCES members);
 CREATE TABLE IF NOT EXISTS artifacts(
  id text PRIMARY KEY, swarm_id text NOT NULL REFERENCES swarms, sha256 text NOT NULL, bytes bigint NOT NULL, path text NOT NULL);
+ALTER TABLE turns ADD COLUMN IF NOT EXISTS request_hash bytea;

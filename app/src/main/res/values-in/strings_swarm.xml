@@ -16,4 +16,12 @@
     <string name="swarm_quota">Kuota habis</string>
     <string name="swarm_stopped">Berhenti</string>
     <string name="swarm_error">Gagal</string>
+    <string name="swarm_remote">Tim jarak jauh</string>
+    <string name="swarm_disclosure">Pesan dan hasil dikirim ke server ini. Agen yang dimulai dapat memakai model Anda dan membagikan catatan di bawah kepada tim.</string>
+    <string name="swarm_create">Buat atau buka sebagai pemilik</string>
+    <string name="swarm_note">Catatan opsional untuk tim</string>
+    <string name="swarm_disconnect">Putuskan ponsel ini</string>
+    <string name="swarm_invite">Buat undangan</string>
+    <string name="swarm_revoke">Cabut izin perangkat terpilih</string>
+    <string name="swarm_move">Pindahkan ke perangkat terpilih</string>
 </resources>

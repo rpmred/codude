@@ -214,7 +214,7 @@ func TestChangesAcrossInstancesAndReconnect(t *testing.T) {
 	}
 }
 
-func TestCommitRetriesStormAndStop(t *testing.T) {
+func TestAtomicCommitRetryAndStop(t *testing.T) {
 	db := database(t)
 	s := httptest.NewTLSServer(service{db})
 	defer s.Close()
@@ -232,6 +232,9 @@ func TestCommitRetriesStormAndStop(t *testing.T) {
 	save.Through = 0
 	call(t, s, "owner-key", save, 200)
 	call(t, s, "owner-key", save, 200)
+	altered := save
+	altered.Kind = "error"
+	call(t, s, "owner-key", altered, 409)
 	call(t, s, "owner-key", take, 409)
 	call(t, s, "owner-key", request{Op: "post", Actor: "worker", Body: "stale", Kind: "fyi", RequestID: "stale", Epoch: 1}, 409)
 	log := call(t, s, "owner-key", request{Op: "read", Count: 10}, 200)

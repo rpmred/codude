@@ -16,4 +16,12 @@
     <string name="swarm_quota">چەككە يەتتى</string>
     <string name="swarm_stopped">توختىدى</string>
     <string name="swarm_error">مەغلۇپ بولدى</string>
+    <string name="swarm_remote">يىراقتىكى گۇرۇپپىلار</string>
+    <string name="swarm_disclosure">ئۇچۇر ۋە نەتىجە بۇ مۇلازىمېتىرغا ئەۋەتىلىدۇ. ۋاكالەتچىنى قوزغاتقاندا ئۇ مودېلىڭىزنى ئىشلىتىپ تۆۋەندىكى ئىزاھاتنى گۇرۇپپىغا ئورتاقلىشالايدۇ.</string>
+    <string name="swarm_create">ئىگىسى سۈپىتىدە قۇرۇش ياكى ئېچىش</string>
+    <string name="swarm_note">گۇرۇپپا ئىزاھاتى (ئىختىيارىي)</string>
+    <string name="swarm_disconnect">بۇ تېلېفوننى ئۈزۈش</string>
+    <string name="swarm_invite">تەكلىپ قۇرۇش</string>
+    <string name="swarm_revoke">تاللانغان ئۈسكۈنىنىڭ ئىجازىتىنى بىكار قىلىش</string>
+    <string name="swarm_move">تاللانغان ئۈسكۈنىگە يۆتكەش</string>
 </resources>

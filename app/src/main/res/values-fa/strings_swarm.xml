@@ -16,4 +16,12 @@
     <string name="swarm_quota">اتمام سهمیه</string>
     <string name="swarm_stopped">متوقف</string>
     <string name="swarm_error">ناموفق</string>
+    <string name="swarm_remote">تیم‌های راه دور</string>
+    <string name="swarm_disclosure">پیام‌ها و نتایج به این سرور ارسال می‌شوند. عامل با شروع کار می‌تواند از مدل‌های شما استفاده کند و یادداشت زیر را با تیم به اشتراک بگذارد.</string>
+    <string name="swarm_create">ایجاد یا باز کردن به عنوان مالک</string>
+    <string name="swarm_note">یادداشت اختیاری برای تیم</string>
+    <string name="swarm_disconnect">قطع اتصال این تلفن</string>
+    <string name="swarm_invite">ایجاد دعوت‌نامه</string>
+    <string name="swarm_revoke">لغو دسترسی دستگاه انتخابی</string>
+    <string name="swarm_move">انتقال به دستگاه انتخابی</string>
 </resources>

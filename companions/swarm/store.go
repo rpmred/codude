@@ -115,7 +115,12 @@ func apply(ctx context.Context, tx pgx.Tx, node string, q request) (reply, error
 			}
 			list = append(list, reply{"spec": reply{"name": name, "node": n, "role": role, "brief": brief, "channels": channels, "model": desired}, "phase": phase, "lastRead": read, "lastNudged": nudged, "stopped": state == "stop", "desiredModel": desired, "appliedModel": applied, "conversation": conv})
 		}
-		return reply{"members": list}, rows.Err()
+		if err = rows.Err(); err != nil {
+			return nil, err
+		}
+		var used int64
+		err = tx.QueryRow(ctx, "SELECT coalesce(sum(input_tokens+output_tokens),0) FROM usage WHERE swarm_id=$1", id).Scan(&used)
+		return reply{"members": list, "head": head, "used": used, "limits": reply{"working": cap.Working, "members": cap.Members, "tokens": cap.Tokens}}, err
 	case "invite", "add", "control", "limits", "revoke", "devices", "reassign":
 		if owner != node || q.Actor != leader {
 			return nil, denied

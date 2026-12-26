@@ -16,4 +16,12 @@
     <string name="swarm_quota">نفدت الحصة</string>
     <string name="swarm_stopped">متوقف</string>
     <string name="swarm_error">فشل</string>
+    <string name="swarm_remote">فرق بعيدة</string>
+    <string name="swarm_disclosure">تُرسل الرسائل والنتائج إلى هذا الخادم. عند تشغيل الوكيل يمكنه استخدام نماذجك ومشاركة الملاحظة أدناه مع الفريق.</string>
+    <string name="swarm_create">إنشاء أو فتح بصفتك المالك</string>
+    <string name="swarm_note">ملاحظة اختيارية للفريق</string>
+    <string name="swarm_disconnect">فصل هذا الهاتف</string>
+    <string name="swarm_invite">إنشاء دعوة</string>
+    <string name="swarm_revoke">إلغاء وصول الجهاز المحدد</string>
+    <string name="swarm_move">النقل إلى الجهاز المحدد</string>
 </resources>

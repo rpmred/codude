@@ -16,4 +16,12 @@
     <string name="swarm_quota">额度已用完</string>
     <string name="swarm_stopped">已停止</string>
     <string name="swarm_error">失败</string>
+    <string name="swarm_remote">远程协作</string>
+    <string name="swarm_disclosure">消息和结果会发到此服务器。启动代理即允许它使用已配置的模型，并与本组共享下方笔记。</string>
+    <string name="swarm_create">以机主身份创建或打开</string>
+    <string name="swarm_note">本组可用的笔记（可选）</string>
+    <string name="swarm_disconnect">断开本机连接</string>
+    <string name="swarm_invite">生成邀请</string>
+    <string name="swarm_revoke">撤销所选设备</string>
+    <string name="swarm_move">移至所选设备</string>
 </resources>

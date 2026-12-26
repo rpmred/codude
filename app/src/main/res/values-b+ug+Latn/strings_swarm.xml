@@ -16,4 +16,12 @@
     <string name="swarm_quota">Chekke yetti</string>
     <string name="swarm_stopped">Toxtidi</string>
     <string name="swarm_error">Meghlup boldi</string>
+    <string name="swarm_remote">Yiraqtiki guruppilar</string>
+    <string name="swarm_disclosure">Uchur we netijë bu mulazimetirgha ewetilidu. Wakaletchini qozghatqanda u modëlingizni ishlitip töwendiki izahatni guruppigha ortaqlishalaydu.</string>
+    <string name="swarm_create">Igisi süpitide qurush yaki ëchish</string>
+    <string name="swarm_note">Guruppa izahati (ixtiyariy)</string>
+    <string name="swarm_disconnect">Bu tëlëfonni üzüsh</string>
+    <string name="swarm_invite">Teklip qurush</string>
+    <string name="swarm_revoke">Tallanghan üskünining ijazitini bikar qilish</string>
+    <string name="swarm_move">Tallanghan üskünige yötkesh</string>
 </resources>
