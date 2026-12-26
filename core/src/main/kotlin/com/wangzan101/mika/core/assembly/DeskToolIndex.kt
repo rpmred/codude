@@ -35,6 +35,7 @@ object DeskToolIndex {
     private val LABELS: Map<String?, String> = mapOf(
         null to "General (task basics: questions, memory, knowledge, web search, scheduling, Mika itself)",
         "agents" to "Background agents (when enabled)",
+        "swarm" to "Local team and shared board (when enabled)",
         "phone" to "Phone (apps on the phone's virtual display)",
         "web" to "Web (Mika's built-in browser)",
         "sandbox" to "Linux sandbox (shell, files, scripts)",

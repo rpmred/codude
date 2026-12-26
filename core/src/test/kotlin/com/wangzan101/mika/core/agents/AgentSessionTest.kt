@@ -53,6 +53,7 @@ class AgentSessionTest {
             val session = session(ledger, inbox, FakeModel())
             assertEquals(2, ledger.pending("parent").size)
             repeat(2) { session.deliver() }
+            assertEquals(2, ledger.pending("parent").size)
             val steers = inbox.takeSteers()
             assertEquals(listOf("done", "live"), steers.map { it.messageId })
             assertTrue(steers.all { it.fromAgent })

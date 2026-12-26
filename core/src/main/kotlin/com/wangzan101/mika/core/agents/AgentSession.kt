@@ -72,6 +72,7 @@ class AgentSession(
 
     init {
         require(parent.parent == null && !parent.readOnly && !parent.guest && parent.provenance.ownerTask)
+        deliver()
     }
 
     override suspend fun spawn(spec: RunSpec, format: String?): ChildResult {
@@ -156,7 +157,7 @@ class AgentSession(
     internal fun deliver() {
         for (record in ledger.pending(owner)) {
             val text = "Agent ${record.id} ${record.phase.name}: ${record.result.orEmpty()}"
-            if (inbox.wake(record.id, text) == InputReceipt.Accepted) ledger.acknowledge(owner, record.id)
+            inbox.wake(record.id, text) { ledger.acknowledge(owner, record.id) }
         }
     }
 

@@ -71,10 +71,13 @@ class RunInbox {
         readyToFinish.value = workers.isEmpty() || steers.isNotEmpty()
     }
 
-    internal fun wake(id: String, text: String): InputReceipt = synchronized(lock) {
+    private val receipts = mutableMapOf<String, () -> Unit>()
+
+    internal fun wake(id: String, text: String, consumed: (() -> Unit)? = null): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) return InputReceipt.Closed
         if (!delivered.add(id)) return InputReceipt.Accepted
         workers.remove(id)
+        if (consumed != null) receipts[id] = consumed
         agentMessage(id, text)
     }
 
@@ -123,13 +126,18 @@ class RunInbox {
     fun hasSteers(): Boolean = synchronized(lock) { steers.isNotEmpty() }
 
     /** 只在模型调用之前或一批工具完成之后取;清除已不再需要的 redirect 唤醒。 */
-    internal fun takeSteers(): List<UserSteer> = synchronized(lock) {
-        val out = steers.toList()
-        steers.clear()
-        readyToFinish.value = workers.isEmpty()
-        pending.value = false
-        while (redirects.tryReceive().isSuccess) Unit
-        out
+    internal fun takeSteers(): List<UserSteer> {
+        val (out, callbacks) = synchronized(lock) {
+            val out = steers.toList()
+            steers.clear()
+            readyToFinish.value = workers.isEmpty()
+            pending.value = false
+            while (redirects.tryReceive().isSuccess) Unit
+            out to out.mapNotNull { receipts.remove(it.messageId) }
+        }
+        // Never hold the inbox lock over disk I/O. Failed acknowledgements remain replayable.
+        callbacks.forEach { callback -> runCatching { callback() } }
+        return out
     }
 
     /** 收尾以后还没消费的插话交给宿主作为下一任务。 */
@@ -149,7 +157,7 @@ class RunInbox {
      * 没有就关上(返回 true),此后的插话才成为下一任务。看和关在同一把锁里,中间插不进话。
      */
     internal fun closeUnlessSteered(): Boolean = synchronized(lock) {
-        if (steers.isNotEmpty()) return@synchronized false
+        if (steers.isNotEmpty() || workers.isNotEmpty()) return@synchronized false
         close()
         true
     }

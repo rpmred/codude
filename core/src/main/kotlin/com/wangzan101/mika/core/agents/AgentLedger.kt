@@ -30,10 +30,18 @@ class AgentLedger(private val db: SqlDb, legacy: File? = null) : ChildRunStore {
             db.exec("CREATE TABLE IF NOT EXISTS agent_definitions(owner TEXT, name TEXT, body TEXT, PRIMARY KEY(owner,name))")
             db.exec("CREATE TABLE IF NOT EXISTS agent_migrations(version INTEGER PRIMARY KEY)")
             if (db.query("SELECT version FROM agent_migrations WHERE version=3").rows.isEmpty()) {
-                if (legacy?.isFile == true) {
-                    Json.decodeFromString<List<ChildRecord>>(legacy.readText()).forEach { save(it) }
+                val prior = if (legacy?.isFile == true) {
+                    try {
+                        Json.decodeFromString<List<ChildRecord>>(legacy.readText())
+                    } catch (_: kotlinx.serialization.SerializationException) {
+                        // Leave the original intact. A repaired file can be imported on next startup.
+                        null
+                    }
+                } else emptyList()
+                if (prior != null) {
+                    prior.forEach { if (get(it.id) == null) save(it) }
+                    db.exec("INSERT INTO agent_migrations VALUES(3)")
                 }
-                db.exec("INSERT INTO agent_migrations VALUES(3)")
             }
             // Never replay an interrupted action. The prior owner may already have performed it.
             db.exec("UPDATE agents SET phase='Unknown', pending=background WHERE phase IN ('Running','Queued','Waiting')")
@@ -62,6 +70,9 @@ class AgentLedger(private val db: SqlDb, legacy: File? = null) : ChildRunStore {
                 pending=CASE WHEN background=1 AND phase IN ('Running','Queued','Waiting') AND ? NOT IN ('Running','Queued','Waiting') THEN 1 ELSE pending END
                 WHERE id=? AND parent=?""",
                 listOf(record.phase.name, record.result, record.atMs, record.goal, record.phase.name, record.id, record.parentId))
+            db.exec("""DELETE FROM agents WHERE id IN (SELECT id FROM agents
+                WHERE pending=0 AND phase NOT IN ('Running','Queued','Waiting') AND id<>?
+                ORDER BY at_ms DESC,rowid DESC LIMIT -1 OFFSET 499)""", listOf(record.id))
         }
     }
 
