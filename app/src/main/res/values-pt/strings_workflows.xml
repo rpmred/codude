@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Fluxos Python</string>
+    <string name="flow_description">Execute scripts confiáveis offline no Linux. Ao retomar, o script roda novamente e reutiliza resultados salvos do agente.</string>
+    <string name="flow_grant">Permitir chamadas ao agente de texto</string>
+    <string name="flow_resume">Retomar etapas salvas</string>
+    <string name="flow_approve">Aprovar e iniciar nova execução</string>
+</resources>

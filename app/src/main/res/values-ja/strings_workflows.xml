@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python ワークフロー</string>
+    <string name="flow_description">信頼できるスクリプトを Linux でオフライン実行します。再開時は再実行し、保存済みのエージェント結果を再利用します。</string>
+    <string name="flow_grant">テキストエージェントを許可</string>
+    <string name="flow_resume">保存済みの手順から再開</string>
+    <string name="flow_approve">承認して新しく開始</string>
+</resources>

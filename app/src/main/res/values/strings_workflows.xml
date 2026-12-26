@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python workflows</string>
+    <string name="flow_description">Run trusted scripts offline in Linux. Resume reruns the script and reuses saved agent results.</string>
+    <string name="flow_grant">Allow text agent calls</string>
+    <string name="flow_resume">Resume saved steps</string>
+    <string name="flow_approve">Approve and start a new run</string>
+</resources>

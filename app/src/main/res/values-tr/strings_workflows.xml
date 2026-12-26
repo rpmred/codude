@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python iş akışları</string>
+    <string name="flow_description">Güvenilir betikleri Linux üzerinde çevrimdışı çalıştırın. Sürdürürken betik yeniden çalışır ve kayıtlı aracı sonuçlarını kullanır.</string>
+    <string name="flow_grant">Metin aracısı çağrılarına izin ver</string>
+    <string name="flow_resume">Kayıtlı adımları sürdür</string>
+    <string name="flow_approve">Onayla ve yeniden başlat</string>
+</resources>

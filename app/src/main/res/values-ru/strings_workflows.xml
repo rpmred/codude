@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Сценарии Python</string>
+    <string name="flow_description">Запускайте доверенные скрипты в Linux без сети. При возобновлении скрипт запускается заново с сохранёнными результатами агента.</string>
+    <string name="flow_grant">Разрешить вызовы текстового агента</string>
+    <string name="flow_resume">Продолжить сохранённые шаги</string>
+    <string name="flow_approve">Одобрить и начать новый запуск</string>
+</resources>

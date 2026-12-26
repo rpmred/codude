@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python 工作流</string>
+    <string name="flow_description">在 Linux 中离线运行可信脚本。恢复时重新执行脚本并复用已保存的代理结果。</string>
+    <string name="flow_grant">允许调用文字代理</string>
+    <string name="flow_resume">从已保存步骤恢复</string>
+    <string name="flow_approve">批准并重新开始</string>
+</resources>

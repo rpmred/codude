@@ -857,3 +857,5 @@ REST 和长连接都经 `NetProxy`。
 - RemotePhone 保存单个加密配对。用户选择开工后，在本机配置的模型和明确分享的笔记范围内运行。远端看不到界面或手机输入操作。
 
 - 比较方案由 Alternatives 创建受限副本。WorkspaceBranch 通过 WorkspaceFileGate 读取普通文件，写回前持有 SandboxTree 独占锁。BestOf 使用独立工具清单，模型无法决定合并。
+
+- WorkflowJournal 用 SQLite 保存审批和步骤。WorkflowRunner 把核心回调接到 AndroidSandbox 的临时桥上。审批、脚本和回答都在 noBackupFilesDir。

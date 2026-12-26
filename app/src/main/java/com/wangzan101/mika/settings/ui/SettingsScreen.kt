@@ -725,6 +725,12 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    var workflows by rememberSaveable { mutableStateOf(false) }
+    if (workflows) {
+        BackHandler { workflows = false }
+        com.wangzan101.mika.coord.ui.WorkflowScreen { workflows = false }
+        return
+    }
     var alternatives by rememberSaveable { mutableStateOf(false) }
     if (alternatives) {
         BackHandler { alternatives = false }
@@ -774,6 +780,9 @@ fun AdvancedSettingsContent(
             ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
                 first = take(), onClick = { setBackground(!background) }) {
                 MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.flow_title), first = take(), onClick = { workflows = true }) {
+                RowChevron()
             }
             ListRow(null, stringResource(R.string.arms_title), first = take(), onClick = { alternatives = true }) {
                 RowChevron()

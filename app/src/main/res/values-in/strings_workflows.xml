@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Alur kerja Python</string>
+    <string name="flow_description">Jalankan skrip tepercaya secara luring di Linux. Saat dilanjutkan, skrip dijalankan ulang dengan hasil agen tersimpan.</string>
+    <string name="flow_grant">Izinkan panggilan agen teks</string>
+    <string name="flow_resume">Lanjutkan langkah tersimpan</string>
+    <string name="flow_approve">Setujui dan mulai proses baru</string>
+</resources>

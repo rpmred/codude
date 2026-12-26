@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python xizmet jeryani</string>
+    <string name="flow_description">Ishenchlik qolyazmini Linux ta torsiz ijra qiling. Dawamlashturghanda qolyazma qayta ijra qilinip saqlanghan wakaletchi netijisi ishlitilidu.</string>
+    <string name="flow_grant">Tëkist wakaletchisini chaqirishqa ruxset</string>
+    <string name="flow_resume">Saqlanghan basquchni dawamlashturush</string>
+    <string name="flow_approve">Testiqlap yëngidin bashlash</string>
+</resources>
