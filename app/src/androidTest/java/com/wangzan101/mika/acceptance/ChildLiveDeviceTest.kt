@@ -11,6 +11,7 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.testTasks
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -27,10 +28,12 @@ class ChildLiveDeviceTest {
     private val app = context.applicationContext as MikaApp
     private val flags = FeatureFlags.get(context)
     private var swarm = false
+    private var background = false
 
     @Before fun setUp() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("liveChild") == "true")
         swarm = flags.localSwarm()
+        background = flags.backgroundAgents()
         testTasks.evalHooks.webAssetLoaders = EvalSites.loaders(instrumentation.context)
         testTasks.evalHooks.learnSkills = false
         testTasks.evalHooks.rememberMemory = false
@@ -38,6 +41,7 @@ class ChildLiveDeviceTest {
 
     @After fun tearDown() {
         flags.setLocalSwarm(swarm)
+        flags.setBackgroundAgents(background)
         testTasks.evalHooks.reset()
     }
 
@@ -78,6 +82,18 @@ class ChildLiveDeviceTest {
         assertTrue("page title", did(PAGE, TITLE))
     }
 
+    @Test fun backgroundHelperFollowsItsRole() {
+        flags.setBackgroundAgents(true)
+        val known = app.childRuns.all().map { it.id }.toSet()
+        runTask("Use agent_start once with the name clerk, the role \"$ROLE\" and the goal \"Add 4821 and 3777.\" " +
+            "Do not mention the role in the goal. Wait for the result of clerk, then tell me exactly what clerk answered. Do not work it out yourself.")
+        val child = app.childRuns.all().single { it.id !in known }
+        report("child ${child.phase}: ${child.goal}\n  -> ${child.result}")
+        assertFalse("the role must reach the helper only as its role", MARK in child.goal)
+        assertTrue("assignment", "8598" in child.result.orEmpty().replace(",", ""))
+        assertTrue("role", MARK in child.result.orEmpty())
+    }
+
     @Test fun swarmMembersFollowTheirBriefAndTheLead() {
         flags.setLocalSwarm(true)
         val known = app.swarms.store.archive().keys
@@ -99,5 +115,7 @@ class ChildLiveDeviceTest {
     private companion object {
         const val PAGE = "https://shop.mika-eval.test/help.html"
         const val TITLE = "帮助中心"
+        const val MARK = "Checked by the clerk."
+        const val ROLE = "Office clerk. End every answer with the sentence: $MARK"
     }
 }
