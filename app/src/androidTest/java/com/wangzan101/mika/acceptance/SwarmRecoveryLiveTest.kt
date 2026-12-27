@@ -8,12 +8,15 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.webkit.WebViewAssetLoader
 import com.wangzan101.mika.DeviceTaskState
 import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.swarm.*
 import com.wangzan101.mika.settings.FeatureFlags
-import com.wangzan101.mika.settings.ModelRole
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.RoleChoice
+import com.wangzan101.mika.settings.choose
+import com.wangzan101.mika.settings.configFor
+import com.wangzan101.mika.settings.save
 import com.wangzan101.mika.task.TaskModelSnapshot
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.testTasks
