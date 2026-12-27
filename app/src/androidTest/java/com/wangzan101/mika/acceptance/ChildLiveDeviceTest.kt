@@ -42,8 +42,12 @@ class ChildLiveDeviceTest {
     @After fun tearDown() {
         flags.setLocalSwarm(swarm)
         flags.setBackgroundAgents(background)
+        flush()
         testTasks.evalHooks.reset()
     }
+
+    /** The process is killed right after the last test, which drops writes that are still queued. */
+    private fun flush() = check(context.getSharedPreferences("feature_flags", android.content.Context.MODE_PRIVATE).edit().commit())
 
     private fun report(text: String) = instrumentation.sendStatus(0, Bundle().apply { putString("stream", "\n$text") })
 
@@ -83,6 +87,8 @@ class ChildLiveDeviceTest {
     }
 
     @Test fun backgroundHelperFollowsItsRole() {
+        // With both on, the model may add a team member instead, which has no free-form role.
+        flags.setLocalSwarm(false)
         flags.setBackgroundAgents(true)
         val known = app.childRuns.all().map { it.id }.toSet()
         runTask("Use agent_start once with the name clerk, the role \"$ROLE\" and the goal \"Add 4821 and 3777.\" " +

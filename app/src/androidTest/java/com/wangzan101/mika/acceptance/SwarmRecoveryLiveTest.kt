@@ -91,6 +91,8 @@ class SwarmRecoveryLiveTest {
         relay.close()
         app.providers.choose(ModelRole.Light, light)
         flags.setLocalSwarm(swarm)
+        // The process is killed right after the last test, which drops writes that are still queued.
+        check(context.getSharedPreferences("feature_flags", android.content.Context.MODE_PRIVATE).edit().commit())
         testTasks.evalHooks.reset()
     }
 
