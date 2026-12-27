@@ -16,7 +16,9 @@ import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.settings.choose
 import com.wangzan101.mika.settings.configFor
+import com.wangzan101.mika.settings.removeProvider
 import com.wangzan101.mika.settings.save
+import com.wangzan101.mika.settings.setReasoningEffort
 import com.wangzan101.mika.task.TaskModelSnapshot
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.testTasks
@@ -58,6 +60,10 @@ class SwarmRecoveryLiveTest {
     private var ready = false
     private var swarm = false
     private var light: RoleChoice = RoleChoice.SameAsMain
+    private var savedLight: ProviderConfig? = null
+    private var savedEffort: String? = null
+    private val relayId = "swarm-test-${UUID.randomUUID()}"
+    private var relayProvider: String? = null
     private lateinit var main: String
     private lateinit var backup: String
     private lateinit var relay: Relay
@@ -71,11 +77,17 @@ class SwarmRecoveryLiveTest {
         check(main != backup)
         relay = Relay(RELAY_PORT, checkNotNull(args.getString("backupPort")).toInt())
         swarm = flags.localSwarm()
-        light = app.providers.roles.value.light
+        val roles = app.providers.roles.value
+        light = roles.light
+        savedEffort = roles.reasoningEfforts[ModelRole.Light]
+        // Changing the light role prunes its old config if no other role references it.
+        val lightId = (light as? RoleChoice.Model)?.configId
+        savedLight = app.providers.list().firstOrNull { it.id == lightId }
         ready = true
-        app.providers.save(ProviderConfig(backup, ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:$RELAY_PORT/v1",
-            backup, config.capabilities, name = backup), "local")
-        check(app.providers.choose(ModelRole.Light, RoleChoice.Model(backup)))
+        app.providers.save(ProviderConfig(relayId, ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:$RELAY_PORT/v1",
+            backup, config.capabilities, name = relayId), "local")
+        relayProvider = app.providers.list().single { it.id == relayId }.providerId
+        check(app.providers.choose(ModelRole.Light, RoleChoice.Model(relayId)))
         flags.setLocalSwarm(true)
         val page = WebViewAssetLoader.Builder().setDomain("slow.mika-eval.test").addPathHandler("/") {
             pageOpened.countDown()
@@ -88,12 +100,20 @@ class SwarmRecoveryLiveTest {
 
     @After fun tearDown() {
         if (!ready) return
-        relay.close()
-        app.providers.choose(ModelRole.Light, light)
-        flags.setLocalSwarm(swarm)
-        // The process is killed right after the last test, which drops writes that are still queued.
-        check(context.getSharedPreferences("feature_flags", android.content.Context.MODE_PRIVATE).edit().commit())
-        testTasks.evalHooks.reset()
+        try {
+            relay.close()
+            savedLight?.let { cfg ->
+                if (app.providers.list().none { it.id == cfg.id }) app.providers.save(cfg, null)
+            }
+            check(app.providers.choose(ModelRole.Light, light))
+            savedEffort?.let { check(app.providers.setReasoningEffort(ModelRole.Light, it)) }
+        } finally {
+            testTasks.evalHooks.reset()
+            flags.setLocalSwarm(swarm)
+            relayProvider?.let { app.providers.removeProvider(it) }
+            // Flush queued writes before instrumentation exits.
+            check(context.getSharedPreferences("feature_flags", android.content.Context.MODE_PRIVATE).edit().commit())
+        }
     }
 
     private fun report(text: String) = instrumentation.sendStatus(0, Bundle().apply { putString("stream", "\n$text") })

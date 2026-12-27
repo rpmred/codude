@@ -27,6 +27,7 @@ class ChildLiveDeviceTest {
     private val context = instrumentation.targetContext
     private val app = context.applicationContext as MikaApp
     private val flags = FeatureFlags.get(context)
+    private var ready = false
     private var swarm = false
     private var background = false
 
@@ -34,12 +35,14 @@ class ChildLiveDeviceTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("liveChild") == "true")
         swarm = flags.localSwarm()
         background = flags.backgroundAgents()
+        ready = true
         testTasks.evalHooks.webAssetLoaders = EvalSites.loaders(instrumentation.context)
         testTasks.evalHooks.learnSkills = false
         testTasks.evalHooks.rememberMemory = false
     }
 
     @After fun tearDown() {
+        if (!ready) return
         flags.setLocalSwarm(swarm)
         flags.setBackgroundAgents(background)
         flush()
