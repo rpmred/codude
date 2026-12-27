@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 4826ee1853c8 -->
+<!-- translated-from: README.en.md @ 4826ee1853c8 -->
 
 <div align="center">
 
@@ -19,7 +19,7 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 
 <img src="../media/readme/hero.webp" width="100%" alt="Mukani tonushturush kartoni: awwal Muka belgisi we «Tëlëfoningizda yashaydighan AI yardemchi» dëgen xet chiqidu; andin «Etraptiki üch sütlük chay dukinini sëlishturup jedwel qilip ber» dep bir ëghiz dëyilidu, siz tëlëfoningizni adettikidek körüwërisiz, Muka arqa supa ëkranida tamaq yetküzüsh epini ëchip dukanlarning bahasini bir-birlep sëlishturup, jedwel qilip söhbetke qayturidu; uningdin këyin heqiqiy tëlëfonda ëlin'ghan üch ëkran sini: torda ikki tëlëfonni sëlishturup jedwel qilish, 小红书 tiki tizimlikke qarap 大众点评 te üch dukanni saqliwëlish, hësabat talonigha qarap chiqim di'agrammisi sizish; axirida u qilalaydighan sekkiz türlük ish" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · Uyghurche
+[English](../../README.en.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · Uyghurche
 
 </div>
 

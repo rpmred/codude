@@ -76,7 +76,7 @@ sourceSets.main { resources.srcDir(knowledgeIndex) }
 // README 里会变的清单(内置知识、服务商预设)从源头重新生成,见 testFixtures 里的 ReadmeSections;ReadmeSectionsTest 守着两边一致
 val updateReadme by tasks.registering(JavaExec::class) {
     group = "documentation"
-    description = "重新生成 README.md、docs/readme/README.zh-CN.md 里 generated 标记之间的段落"
+    description = "重新生成 README.en.md、docs/readme/README.zh-CN.md 里 generated 标记之间的段落"
     classpath = sourceSets["testFixtures"].runtimeClasspath
     mainClass.set("com.wangzan101.mika.core.docs.ReadmeSections")
     args(rootProject.projectDir.absolutePath)
@@ -130,8 +130,8 @@ val repoTest by tasks.registering(Test::class) {
     include(repoTestClasses)
     // TaskSetTest 读仓库根目录的评测任务集
     inputs.dir(rootProject.file("eval")).withPropertyName("evalTasks")
-    // DocsConsistencyTest、ReadmeTranslationsTest、UiPagesDocumentedTest 读仓库的文档(根目录 README.md,docs/readme/ 下各语言的译文在 docs 里),并对照 app 的源码和清单;文档或 app 源码变了要重跑
-    inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
+    // DocsConsistencyTest、ReadmeTranslationsTest、UiPagesDocumentedTest 读仓库的文档(根目录 README.md 和 README.en.md,docs/readme/ 下各语言的译文在 docs 里),并对照 app 的源码和清单;文档或 app 源码变了要重跑
+    inputs.files(rootProject.file("README.md"), rootProject.file("README.en.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
     inputs.dir(rootProject.file("docs")).withPropertyName("docsDir")
     inputs.dir(rootProject.file("app/src")).withPropertyName("appSources")
     // RepoRulesTest 还读 core 源码、app 的命名空间、第三方署名、配套程序与工具目录,以及受 git 管的文件清单

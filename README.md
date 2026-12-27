@@ -32,8 +32,7 @@
 
           leases // inboxes // takeover // sqlite on the phone // postgres over tls
 ```
-                                                     
-                                                
-a fork of https://github.com/wangzan101/Mika upgraded with the antigravity jetski coordinator
-</div>
 
+a fork of https://github.com/wangzan101/Mika upgraded with the antigravity jetski coordinator
+
+[English guide](README.en.md) · [Swarm server](companions/swarm/README.md) · [Desktop worker](companions/worker/README.md)

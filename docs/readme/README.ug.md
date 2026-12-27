@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 4826ee1853c8 -->
+<!-- translated-from: README.en.md @ 4826ee1853c8 -->
 
 <div dir="rtl">
 
@@ -21,7 +21,7 @@
 
 <img src="../media/readme/hero.webp" width="100%" alt="مۇكانى تونۇشتۇرۇش كارتونى: ئاۋۋال مۇكا بەلگىسى ۋە «تېلېفونىڭىزدا ياشايدىغان AI ياردەمچى» دېگەن خەت چىقىدۇ؛ ئاندىن «ئەتراپتىكى ئۈچ سۈتلۈك چاي دۇكىنىنى سېلىشتۇرۇپ جەدۋەل قىلىپ بەر» دەپ بىر ئېغىز دېيىلىدۇ، سىز تېلېفونىڭىزنى ئادەتتىكىدەك كۆرۈۋېرىسىز، مۇكا ئارقا سۇپا ئېكرانىدا تاماق يەتكۈزۈش ئەپىنى ئېچىپ دۇكانلارنىڭ باھاسىنى بىر-بىرلەپ سېلىشتۇرۇپ، جەدۋەل قىلىپ سۆھبەتكە قايتۇرىدۇ؛ ئۇنىڭدىن كېيىن ھەقىقىي تېلېفوندا ئېلىنغان ئۈچ ئېكران سىنى: توردا ئىككى تېلېفوننى سېلىشتۇرۇپ جەدۋەل قىلىش، 小红书 تىكى تىزىملىككە قاراپ 大众点评 تە ئۈچ دۇكاننى ساقلىۋېلىش، ھېسابات تالونىغا قاراپ چىقىم دىئاگراممىسى سىزىش؛ ئاخىرىدا ئۇ قىلالايدىغان سەككىز تۈرلۈك ئىش" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · ئۇيغۇرچە · [Uyghurche](README.ug-Latn.md)
+[English](../../README.en.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · ئۇيغۇرچە · [Uyghurche](README.ug-Latn.md)
 
 </div>
 
