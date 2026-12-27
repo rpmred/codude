@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">本机协作</string>
+    <string name="swarm_enable">允许新任务使用协作。成员会消耗模型额度。</string>
+    <string name="swarm_read">查看留言板</string>
+    <string name="swarm_post">发布消息</string>
+    <string name="swarm_wait">等待成员</string>
+    <string name="swarm_device">本机后台并发数</string>
+    <string name="swarm_working_limit">同时工作的成员数</string>
+    <string name="swarm_members">成员上限</string>
+    <string name="swarm_tokens">令牌预算</string>
+    <string name="swarm_model">模型</string>
+    <string name="swarm_idle">空闲</string>
+    <string name="swarm_queued">排队中</string>
+    <string name="swarm_working">工作中</string>
+    <string name="swarm_stuck">需要帮助</string>
+    <string name="swarm_quota">额度已用完</string>
+    <string name="swarm_stopped">已停止</string>
+    <string name="swarm_error">失败</string>
+    <string name="swarm_remote">远程协作</string>
+    <string name="swarm_disclosure">消息和结果会发到此服务器。启动代理即允许它使用已配置的模型，并与本组共享下方笔记。</string>
+    <string name="swarm_create">以机主身份创建或打开</string>
+    <string name="swarm_note">本组可用的笔记（可选）</string>
+    <string name="swarm_disconnect">断开本机连接</string>
+    <string name="swarm_invite">生成邀请</string>
+    <string name="swarm_revoke">撤销所选设备</string>
+    <string name="swarm_move">移至所选设备</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Guruppa tekshürüshi</string>
+    <string name="teams_intro">Tengshelgen modëllar siz bergen matëriyalgha asasen yëzip tekshüridu. Her basquch tokën ishlitidu.</string>
+    <string name="teams_code">Kod tekshürüsh</string>
+    <string name="teams_light">Yënik kod tekshürüsh</string>
+    <string name="teams_document">Höjjet tekshürüsh</string>
+    <string name="teams_research">Tetqiqat xulasisi</string>
+    <string name="teams_errands">Tëlëfon ishlirini pilanlash</string>
+    <string name="teams_approved">Nöwettiki neshri testiqlandi</string>
+</resources>

@@ -725,6 +725,42 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    var sources by rememberSaveable { mutableStateOf(false) }
+    if (sources) {
+        BackHandler { sources = false }
+        com.wangzan101.mika.coord.ui.SourcesScreen { sources = false }
+        return
+    }
+    var helpers by rememberSaveable { mutableStateOf(false) }
+    if (helpers) {
+        BackHandler { helpers = false }
+        com.wangzan101.mika.coord.ui.HelpersScreen { helpers = false }
+        return
+    }
+    var teams by rememberSaveable { mutableStateOf(false) }
+    if (teams) {
+        BackHandler { teams = false }
+        com.wangzan101.mika.coord.ui.TeamScreen { teams = false }
+        return
+    }
+    var workflows by rememberSaveable { mutableStateOf(false) }
+    if (workflows) {
+        BackHandler { workflows = false }
+        com.wangzan101.mika.coord.ui.WorkflowScreen { workflows = false }
+        return
+    }
+    var alternatives by rememberSaveable { mutableStateOf(false) }
+    if (alternatives) {
+        BackHandler { alternatives = false }
+        com.wangzan101.mika.coord.ui.AlternativesScreen { alternatives = false }
+        return
+    }
+    var showSwarm by rememberSaveable { mutableStateOf(false) }
+    if (showSwarm) {
+        BackHandler { showSwarm = false }
+        com.wangzan101.mika.swarm.ui.SwarmScreen { showSwarm = false }
+        return
+    }
     PageScaffold(stringResource(R.string.settings_advanced), onBack, scrollState = scrollState) {
         val sandboxRow = sandbox?.takeIf { it !is SandboxStatus.Unsupported }
         if (pluginsCount != null || sandboxRow != null || showRoot) {
@@ -749,10 +785,43 @@ fun AdvancedSettingsContent(
                 }
             }
         }
+        val flags = FeatureFlags.get(LocalContext.current)
+        var checks by remember(flags) { mutableStateOf(flags.sourceChecks()) }
+        fun checkSources(value: Boolean) { flags.setSourceChecks(value); checks = value }
+        var background by remember(flags) { mutableStateOf(flags.backgroundAgents()) }
+        fun setBackground(enabled: Boolean) {
+            flags.setBackgroundAgents(enabled)
+            background = enabled
+        }
         GroupLabel(stringResource(R.string.settings_advanced_other))
         GroupCard {
             var first = true
             fun take(): Boolean = first.also { first = false }
+            ListRow(null, stringResource(R.string.background_agents), stringResource(R.string.background_agents_detail),
+                first = take(), onClick = { setBackground(!background) }) {
+                MikaSwitch(background, ::setBackground, Modifier.testTag("background-agents"))
+            }
+            ListRow(null, stringResource(R.string.check_sources), first = take(), onClick = { checkSources(!checks) }) {
+                MikaSwitch(checks, ::checkSources, Modifier.testTag("check-sources"))
+            }
+            ListRow(null, stringResource(R.string.sources_title), first = take(), onClick = { sources = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.helpers_title), first = take(), onClick = { helpers = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.teams_title), first = take(), onClick = { teams = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.flow_title), first = take(), onClick = { workflows = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.arms_title), first = take(), onClick = { alternatives = true }) {
+                RowChevron()
+            }
+            ListRow(null, stringResource(R.string.swarm_title), first = take(), onClick = { showSwarm = true }) {
+                RowChevron()
+            }
             proxy?.let {
                 ListRow(MikaIcons.Cloud, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
                     RowValue(NetProxyCopy.value(it)); RowChevron()

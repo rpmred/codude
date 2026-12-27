@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">Yerlik guruppilar</string>
+    <string name="swarm_enable">Yëngi wezipide guruppigha ruxset qiling. Her eza modël tokëni ishlitidu.</string>
+    <string name="swarm_read">Taxtini oqush</string>
+    <string name="swarm_post">Uchur yollash</string>
+    <string name="swarm_wait">Ezalarni kütüsh</string>
+    <string name="swarm_device">Üskünidiki arqa supa orni</string>
+    <string name="swarm_working_limit">Birla waqitta ishlëydighanlar</string>
+    <string name="swarm_members">Eza chëki</string>
+    <string name="swarm_tokens">Tokën xamchoti</string>
+    <string name="swarm_model">Modël</string>
+    <string name="swarm_idle">Bikar</string>
+    <string name="swarm_queued">Öchrette</string>
+    <string name="swarm_working">Ishlewatidu</string>
+    <string name="swarm_stuck">Yardem kërek</string>
+    <string name="swarm_quota">Chekke yetti</string>
+    <string name="swarm_stopped">Toxtidi</string>
+    <string name="swarm_error">Meghlup boldi</string>
+    <string name="swarm_remote">Yiraqtiki guruppilar</string>
+    <string name="swarm_disclosure">Uchur we netijë bu mulazimetirgha ewetilidu. Wakaletchini qozghatqanda u modëlingizni ishlitip töwendiki izahatni guruppigha ortaqlishalaydu.</string>
+    <string name="swarm_create">Igisi süpitide qurush yaki ëchish</string>
+    <string name="swarm_note">Guruppa izahati (ixtiyariy)</string>
+    <string name="swarm_disconnect">Bu tëlëfonni üzüsh</string>
+    <string name="swarm_invite">Teklip qurush</string>
+    <string name="swarm_revoke">Tallanghan üskünining ijazitini bikar qilish</string>
+    <string name="swarm_move">Tallanghan üskünige yötkesh</string>
+</resources>

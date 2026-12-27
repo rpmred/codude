@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.agent
 
 import com.wangzan101.mika.core.screen.observation.Place
+import com.wangzan101.mika.core.screen.observation.Untrusted
 import com.wangzan101.mika.core.screen.observation.PlaceKind
 import com.wangzan101.mika.core.prompt.Feedback
 import com.wangzan101.mika.core.run.RunOrigin
@@ -36,10 +37,10 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },
         image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen).also { screens = it }
     user.answerText = shots::asText
-    val opening = shots.render(raw)
+    val opening = if (provenance.origin == RunOrigin.Child) null else shots.render(raw)
     val task = opening?.said ?: raw
     taskText = task
-    latestWords = ownWords(raw, opening)
+    latestWords = if (provenance.origin == RunOrigin.Child) "" else ownWords(raw, opening)
     val priorTurns = shots.collapse(rawPrior)
     // 通知提醒那一轮没有用户的话,不算进「之前几轮用户说的话」
     earlierGoals = priorTurns.filterNot(NoticeTurn::isNotice).map { it.userText }
@@ -58,7 +59,7 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     if (confirmation != null && proposal != null && !NoticeTurn.tainted(rawPrior) && observed == null) {
         utterances?.addPreviousConfirmation(UserWords.said(confirmation.userText, tools), proposal.outcome, proposal.status)
     }
-    utterances?.add(UserWords.said(opening?.words ?: raw, tools))
+    if (provenance.origin != RunOrigin.Child) utterances?.add(UserWords.said(opening?.words ?: raw, tools))
     // 记忆块:对话上文之后、任务原文之前;用到的条目由代码记下
     usedMemory = emptyList()
     // 上次没读出记忆文件(密钥库一时不可用)就再读一次;还读不出就这次不带记忆
@@ -108,6 +109,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
         skillsIndex = index,
         taskImages = opening.screen?.images.orEmpty(), screens = opening.screen?.details.orEmpty(),
     )
+    // 子任务的原文照样是一条普通消息:套上 <context> 或 <untrusted>,系统提示词就要求模型别照做。它从哪来由 task_source 说明。
     val history = start.messages.toMutableList()
     openingMark("context")
     // 带了「从通知里得来的」那一段:记一笔(只记长度)。给了就算,不看最后放没放得下
@@ -118,11 +120,12 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     return LoopHistory(history, labels)
 }
 
-/** 任务不是用户在对话里当场说的:电脑经 MCP 派来、自动化或定时触发的,说明一句;其余(对话里、聊天渠道里用户发的、子任务)不带。 */
+/** 任务不是用户在对话里当场说的:电脑经 MCP 派来、自动化或定时触发、别的 Mika 代理派下来的,说明一句;其余(对话里、聊天渠道里用户发的)不带。 */
 internal fun taskSourceNote(origin: RunOrigin): String? = when (origin) {
     RunOrigin.Mcp -> Feedback["task_source.mcp"]
     RunOrigin.Trigger -> Feedback["task_source.trigger"]
-    RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Child -> null
+    RunOrigin.Child -> Feedback["task_source.agent"]
+    RunOrigin.Ui, RunOrigin.Channel -> null
 }
 
 /** 前台 App/站点的参考资料补进历史(确定性,不靠关键词猜);技能开局已全部列出,这里不再补。有屏图的 App 再随 APP.md 接一段页面结构。 */
@@ -178,6 +181,13 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, inbox
 
 internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updates: List<RunInbox.UserSteer>): Boolean {
     updates.forEach { update ->
+        // 代理消息不能进用户原话、屏幕附件或授权记录。派活的代理给的要求要照做,压缩时也要留着;别的代理交来的只是材料。
+        if (update.fromAgent) {
+            history += if (update.assignment)
+                Message(Role.User, listOf(Part.Text(Feedback.format("agent_update", "text" to update.text))), Author.Agent)
+            else ctx.notice("agent", Untrusted.wrap(update.text))
+            return@forEach
+        }
         val shown = screens?.render(update.text)
         val words = ownWords(update.text, shown)
         if (words.isNotBlank()) latestWords = words

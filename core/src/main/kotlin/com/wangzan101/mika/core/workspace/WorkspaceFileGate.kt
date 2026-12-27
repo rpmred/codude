@@ -56,6 +56,13 @@ class WorkspaceFileGate(private val sys: FdSys) {
         anchored(root, segments(rel), create = true) { _, _ -> }
     }
 
+    /** Inspect one entry without following a link. The parent stays anchored to the workspace. */
+    fun stat(root: File, rel: String): FdStat? {
+        val path = segments(rel)
+        if (path.isEmpty()) throw outside()
+        return anchored(root, path.dropLast(1), create = false) { _, parent -> sys.lstat(parent, path.last()) }
+    }
+
     /** 目录里的名字;目录不存在为空。 */
     fun list(root: File, rel: String): List<String> = try {
         anchored(root, segments(rel), create = false) { _, d -> sys.list(d) }

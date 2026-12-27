@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">기기 내 팀</string>
+    <string name="swarm_enable">새 작업에 팀을 허용합니다. 각 구성원이 모델 토큰을 사용합니다.</string>
+    <string name="swarm_read">게시판 읽기</string>
+    <string name="swarm_post">메시지 게시</string>
+    <string name="swarm_wait">구성원 기다리기</string>
+    <string name="swarm_device">기기의 백그라운드 작업 수</string>
+    <string name="swarm_working_limit">동시 작업 수</string>
+    <string name="swarm_members">구성원 제한</string>
+    <string name="swarm_tokens">토큰 예산</string>
+    <string name="swarm_model">모델</string>
+    <string name="swarm_idle">유휴</string>
+    <string name="swarm_queued">대기 중</string>
+    <string name="swarm_working">작업 중</string>
+    <string name="swarm_stuck">도움 필요</string>
+    <string name="swarm_quota">한도 도달</string>
+    <string name="swarm_stopped">중지됨</string>
+    <string name="swarm_error">실패</string>
+    <string name="swarm_remote">원격 팀</string>
+    <string name="swarm_disclosure">메시지와 결과가 이 서버로 전송됩니다. 에이전트를 시작하면 설정한 모델을 사용하고 아래 메모를 팀과 공유할 수 있습니다.</string>
+    <string name="swarm_create">소유자로 만들거나 열기</string>
+    <string name="swarm_note">팀 메모(선택 사항)</string>
+    <string name="swarm_disconnect">이 휴대전화 연결 해제</string>
+    <string name="swarm_invite">초대 만들기</string>
+    <string name="swarm_revoke">선택한 기기 권한 취소</string>
+    <string name="swarm_move">선택한 기기로 이동</string>
+</resources>

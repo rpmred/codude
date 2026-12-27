@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Comparar alternativas</string>
+    <string name="arms_intro">Cada agente usa una copia privada y consume tokens. Salir detiene la tarea. Revisa los cambios antes de combinar.</string>
+    <string name="arms_conflicts">Archivos en conflicto</string>
+    <string name="arms_safe">Combinar sin conflictos</string>
+    <string name="arms_keep">Conservar ambas versiones</string>
+    <string name="arms_overwrite">Sobrescribir archivos modificados</string>
+    <string name="arms_empty">No hay espacios disponibles de hasta 4 MiB</string>
+    <string name="arms_goal">Tarea de cada agente</string>
+    <string name="arms_count">Copias</string>
+</resources>

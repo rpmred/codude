@@ -22,6 +22,7 @@ class BackupAliasRegistryTest {
 
     /** 有意不进备份的别名 -> 原因。 */
     private val NOT_BACKED_UP = mapOf(
+        "mika-swarm" to "配对凭据绑定单台设备，存放在 noBackupFilesDir，换机须重新配对",
         "mika-call-recordings" to "call-recordings/ 是排除目录（体积大，只服务本机）",
     )
 

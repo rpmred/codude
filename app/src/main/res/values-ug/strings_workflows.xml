@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python خىزمەت جەريانى</string>
+    <string name="flow_description">ئىشەنچلىك قوليازمىنى Linux تا تورسىز ئىجرا قىلىڭ. داۋاملاشتۇرغاندا قوليازما قايتا ئىجرا قىلىنىپ ساقلانغان ۋاكالەتچى نەتىجىسى ئىشلىتىلىدۇ.</string>
+    <string name="flow_grant">تېكىست ۋاكالەتچىسىنى چاقىرىشقا رۇخسەت</string>
+    <string name="flow_resume">ساقلانغان باسقۇچنى داۋاملاشتۇرۇش</string>
+    <string name="flow_approve">تەستىقلاپ يېڭىدىن باشلاش</string>
+</resources>

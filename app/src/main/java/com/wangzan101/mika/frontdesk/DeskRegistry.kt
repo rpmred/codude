@@ -76,6 +76,7 @@ class DeskRegistry(
             projectOf = app.workspaceResolver::projectIdOf,
             closing = app.taskState.closing,
             appLabel = { ConfirmationNotifier.appLabel(app, it) },
+            agents = { app.childRuns },
         ),
         DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
         AppDeskMemory(

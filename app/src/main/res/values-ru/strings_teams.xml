@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Групповая проверка</string>
+    <string name="teams_intro">Модели готовят и проверяют черновик по вашим материалам. Каждый этап расходует токены.</string>
+    <string name="teams_code">Проверка кода</string>
+    <string name="teams_light">Быстрая проверка кода</string>
+    <string name="teams_document">Проверка документа</string>
+    <string name="teams_research">Обзор исследований</string>
+    <string name="teams_errands">План дел на телефоне</string>
+    <string name="teams_approved">Текущая версия одобрена</string>
+</resources>

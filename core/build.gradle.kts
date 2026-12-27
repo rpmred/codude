@@ -34,6 +34,7 @@ protobuf {
 }
 
 dependencies {
+    implementation(libs.gson)
     implementation(libs.protobuf.lite)
     traceSchemas(libs.otel.proto)
     implementation(libs.okhttp)
@@ -209,4 +210,12 @@ val cliTest by tasks.registering(Exec::class) {
     dependsOn(cliContractTest)
     workingDir(rootProject.projectDir)
     commandLine(providers.gradleProperty("mikaPython").getOrElse("python3"), "-m", "unittest", "discover", "-s", "companions/mika/tests", "-v")
+}
+
+// A new test server has no results in the Gradle cache.
+tasks.test {
+    if (providers.gradleProperty("swarmContract").isPresent) {
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
 }

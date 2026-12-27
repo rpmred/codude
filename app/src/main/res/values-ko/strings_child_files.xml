@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">병렬 실행이 아니면 파일 상속</string>
+    <string name="files_shared">모든 하위 작업이 원본 작업 공간 편집</string>
+    <string name="files_separate">하위 작업별 복사본 검토 후 병합</string>
+</resources>

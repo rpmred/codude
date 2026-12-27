@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">Hapus kata kunci duplikat dan simpan delapan versi</string>
+    <string name="memory_versions">Riwayat versi</string>
+</resources>

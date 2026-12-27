@@ -292,7 +292,12 @@ class AgentLoop(
         lastEnd = null
         handsOn = false
         try {
-            end = runLoop(task, priorTurns, inbox)
+            end = try {
+                tools.runHooks?.fire(HookEvent.beforeSession)
+                runLoop(task, priorTurns, inbox).also { tools.runHooks?.fire(HookEvent.afterSession) }
+            } catch (e: HookBlocked) {
+                TaskState.Failed(e.message.orEmpty(), FailKind.Guard)
+            }
             lastEnd = end
             return end
         } catch (e: CancellationException) {
@@ -491,6 +496,7 @@ class AgentLoop(
                 val end = runStep(step)
                 if (end != null) return end
             }
+            inbox?.awaitAgentOrInput()
             appendSteers(history, inbox)
             offer.refresh()
             return finalTurn(task, history, offer.current, maxSteps + 1, labels, place, recorder, inbox, progress)
@@ -537,6 +543,7 @@ class AgentLoop(
             acceptProgress(parsed, step)
             val text = parsed.text
             val cleanParts = cleanReplyParts(reply.parts, text)
+            inbox?.onUsage?.invoke(used.name, reply.usage)
             history += Message(Role.Assistant, cleanParts, Author.Mika).also { caller.noteReply(it, used, reply.usage) }
             val calls = ReplyCalls(reply.parts) { acceptProgress(it, step) }
             note = text.ifEmpty { calls.action?.name ?: note }
@@ -638,6 +645,8 @@ class AgentLoop(
                 }
             }
             // 不带调用的回复就是最终回答;收尾只整理来源。
+            inbox?.awaitAgentOrInput()
+            if (keepFinished(history, inbox)) return null
             val result = conclude(task, text)
             // 交出之前还有插话(整理来源时到的):不收尾,带着它接着做;没有就关上收件箱,之后的话才是下一件事
             if (inbox?.closeUnlessSteered() == false) { keepFinished(history, inbox); return null }

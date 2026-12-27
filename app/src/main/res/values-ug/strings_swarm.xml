@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">يەرلىك گۇرۇپپىلار</string>
+    <string name="swarm_enable">يېڭى ۋەزىپىدە گۇرۇپپىغا رۇخسەت قىلىڭ. ھەر ئەزا مودېل توكېنى ئىشلىتىدۇ.</string>
+    <string name="swarm_read">تاختىنى ئوقۇش</string>
+    <string name="swarm_post">ئۇچۇر يوللاش</string>
+    <string name="swarm_wait">ئەزالارنى كۈتۈش</string>
+    <string name="swarm_device">ئۈسكۈنىدىكى ئارقا سۇپا ئورنى</string>
+    <string name="swarm_working_limit">بىرلا ۋاقىتتا ئىشلەيدىغانلار</string>
+    <string name="swarm_members">ئەزا چېكى</string>
+    <string name="swarm_tokens">توكېن خامچوتى</string>
+    <string name="swarm_model">مودېل</string>
+    <string name="swarm_idle">بىكار</string>
+    <string name="swarm_queued">ئۆچرەتتە</string>
+    <string name="swarm_working">ئىشلەۋاتىدۇ</string>
+    <string name="swarm_stuck">ياردەم كېرەك</string>
+    <string name="swarm_quota">چەككە يەتتى</string>
+    <string name="swarm_stopped">توختىدى</string>
+    <string name="swarm_error">مەغلۇپ بولدى</string>
+    <string name="swarm_remote">يىراقتىكى گۇرۇپپىلار</string>
+    <string name="swarm_disclosure">ئۇچۇر ۋە نەتىجە بۇ مۇلازىمېتىرغا ئەۋەتىلىدۇ. ۋاكالەتچىنى قوزغاتقاندا ئۇ مودېلىڭىزنى ئىشلىتىپ تۆۋەندىكى ئىزاھاتنى گۇرۇپپىغا ئورتاقلىشالايدۇ.</string>
+    <string name="swarm_create">ئىگىسى سۈپىتىدە قۇرۇش ياكى ئېچىش</string>
+    <string name="swarm_note">گۇرۇپپا ئىزاھاتى (ئىختىيارىي)</string>
+    <string name="swarm_disconnect">بۇ تېلېفوننى ئۈزۈش</string>
+    <string name="swarm_invite">تەكلىپ قۇرۇش</string>
+    <string name="swarm_revoke">تاللانغان ئۈسكۈنىنىڭ ئىجازىتىنى بىكار قىلىش</string>
+    <string name="swarm_move">تاللانغان ئۈسكۈنىگە يۆتكەش</string>
+</resources>

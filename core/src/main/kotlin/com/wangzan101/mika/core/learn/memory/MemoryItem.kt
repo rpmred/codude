@@ -38,4 +38,11 @@ data class MemoryItem(
     val lastUsedAt: Long? = null,
     val useCount: Int = 0,
     val replaces: String? = null,
+    val history: List<MemoryRevision> = emptyList(),
+    val keepKeywords: Boolean = false,
+)
+
+@Serializable
+data class MemoryRevision(
+    val content: String, val keywords: List<String>, val source: MemorySource, val updatedAt: Long,
 )

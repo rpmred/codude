@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">Yerel ekipler</string>
+    <string name="swarm_enable">Yeni görevlerde ekiplere izin ver. Her üye model belirteçlerini kullanır.</string>
+    <string name="swarm_read">Panoyu oku</string>
+    <string name="swarm_post">Mesaj gönder</string>
+    <string name="swarm_wait">Üyeleri bekle</string>
+    <string name="swarm_device">Cihazdaki arka plan yuvaları</string>
+    <string name="swarm_working_limit">Eş zamanlı çalışanlar</string>
+    <string name="swarm_members">Üye sınırı</string>
+    <string name="swarm_tokens">Belirteç bütçesi</string>
+    <string name="swarm_model">Model</string>
+    <string name="swarm_idle">Boşta</string>
+    <string name="swarm_queued">Sırada</string>
+    <string name="swarm_working">Çalışıyor</string>
+    <string name="swarm_stuck">Yardım gerekiyor</string>
+    <string name="swarm_quota">Kota doldu</string>
+    <string name="swarm_stopped">Durduruldu</string>
+    <string name="swarm_error">Başarısız</string>
+    <string name="swarm_remote">Uzak ekipler</string>
+    <string name="swarm_disclosure">İletiler ve sonuçlar bu sunucuya gider. Aracıyı başlatmak, modellerinizi kullanmasına ve aşağıdaki notu ekiple paylaşmasına izin verir.</string>
+    <string name="swarm_create">Sahip olarak oluştur veya aç</string>
+    <string name="swarm_note">İsteğe bağlı ekip notu</string>
+    <string name="swarm_disconnect">Bu telefonun bağlantısını kes</string>
+    <string name="swarm_invite">Davet oluştur</string>
+    <string name="swarm_revoke">Seçilen cihazın iznini iptal et</string>
+    <string name="swarm_move">Seçilen cihaza taşı</string>
+</resources>

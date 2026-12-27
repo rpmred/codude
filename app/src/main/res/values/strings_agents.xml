@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Background agents</string>
+    <string name="background_agents_detail">Let new tasks run independent web and file work in the background. Each agent can use model tokens.</string>
+    <string name="agent_start">Start agent</string>
+    <string name="agent_stop">Stop agent</string>
+    <string name="agent_message">Message agent</string>
+    <string name="agent_list">List agents</string>
+    <string name="agent_define">Save agent definition</string>
+</resources>

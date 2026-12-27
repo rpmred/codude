@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Paralel görevler dışında dosyaları devral</string>
+    <string name="files_shared">Tüm alt görevler asıl dosyaları düzenler</string>
+    <string name="files_separate">Birleştirmeden önce her kopyayı incele</string>
+</resources>

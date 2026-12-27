@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Children inherit files unless running in parallel</string>
+    <string name="files_shared">All children edit the original workspace</string>
+    <string name="files_separate">Give each child a copy to review before merging</string>
+</resources>

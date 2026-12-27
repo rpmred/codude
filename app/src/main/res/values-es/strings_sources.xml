@@ -1,0 +1,6 @@
+<resources>
+    <string name="sources_title">Buscar en fuentes locales</string>
+    <string name="sources_workers">Tareas, resultados y registros de equipos</string>
+    <string name="sources_expand">Enviar solo la consulta a mi modelo para buscar términos relacionados</string>
+    <string name="sources_partial">No se pudieron indexar algunos archivos</string>
+</resources>

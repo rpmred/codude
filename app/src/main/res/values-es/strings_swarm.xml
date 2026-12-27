@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">Equipos locales</string>
+    <string name="swarm_enable">Permitir equipos en tareas nuevas. Cada agente consume tokens.</string>
+    <string name="swarm_read">Leer el tablero</string>
+    <string name="swarm_post">Publicar mensaje</string>
+    <string name="swarm_wait">Esperar al equipo</string>
+    <string name="swarm_device">Procesos en segundo plano en este dispositivo</string>
+    <string name="swarm_working_limit">Agentes simultáneos</string>
+    <string name="swarm_members">Límite de miembros</string>
+    <string name="swarm_tokens">Presupuesto de tokens</string>
+    <string name="swarm_model">Modelo</string>
+    <string name="swarm_idle">Inactivo</string>
+    <string name="swarm_queued">En cola</string>
+    <string name="swarm_working">En curso</string>
+    <string name="swarm_stuck">Necesita ayuda</string>
+    <string name="swarm_quota">Cuota agotada</string>
+    <string name="swarm_stopped">Detenido</string>
+    <string name="swarm_error">Error</string>
+    <string name="swarm_remote">Equipos remotos</string>
+    <string name="swarm_disclosure">Los mensajes y resultados van a este servidor. Al iniciar un agente, podrá usar tus modelos y compartir la nota con el equipo.</string>
+    <string name="swarm_create">Crear o abrir como propietario</string>
+    <string name="swarm_note">Nota opcional para el equipo</string>
+    <string name="swarm_disconnect">Desconectar este teléfono</string>
+    <string name="swarm_invite">Crear invitación</string>
+    <string name="swarm_revoke">Revocar el dispositivo elegido</string>
+    <string name="swarm_move">Mover al dispositivo elegido</string>
+</resources>

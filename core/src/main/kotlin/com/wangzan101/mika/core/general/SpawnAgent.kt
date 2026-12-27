@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.general
 
 import com.wangzan101.mika.core.model.takeWhole
+import com.wangzan101.mika.core.run.validated
 import com.wangzan101.mika.core.run.ChildPhase
 import com.wangzan101.mika.core.run.ChildRunHost
 import com.wangzan101.mika.core.screen.observation.ObsKind
@@ -99,21 +100,23 @@ internal object SpawnAgent : AgentTool {
 
     private suspend fun runOne(goal: String, parent: RunSpec, host: ChildRunHost,
                                format: String?, steps: Int, limit: Int, parallelChild: Boolean = false): ToolExecution {
+        val allowed = if (parallelChild) setOf("web", "sandbox", MINIAPP) else setOf("phone", "web", "sandbox", MINIAPP)
         val child = RunSpec(RunId(UUID.randomUUID().toString()), goal, parent.threadId,
             provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended,
                 groupChat = parent.provenance.groupChat, ownerParent = parent.provenance.ownerTask),
             // 和主任务一样能操作(点、滑、填、跑命令),确认照主任务那一套。一次只派一个时主任务在等它,手机屏借给它;
             // 并排派的几个各开一个网页标签页,手机屏只有一块,不给。数据来源的 Run 派出的子任务也只能看它那一个小应用(设计稿 §10.1)
-            capabilities = if (parallelChild) setOf("web", "sandbox", MINIAPP) else setOf("phone", "web", "sandbox", MINIAPP),
+            capabilities = parent.capabilities?.intersect(allowed) ?: allowed,
+            readOnly = parent.readOnly, guest = parent.guest,
             parent = parent.id, stepBudget = steps,
             parallelChild = parallelChild, miniappScope = parent.miniappScope)
-        val result = host.spawn(child, format)
+        val result = host.spawn(child, format).validated(format)
         val text = result.text.takeWhole(limit)
         return ToolExecution(buildJsonObject {
             put("ok", result.phase == ChildPhase.Completed)
             put("goal", goal.takeWhole(200))
             put("childRunId", result.id.value)
-            put("status", result.phase.name.lowercase())
+            put("status", if (result.phase == ChildPhase.InvalidResult) "invalid_result" else result.phase.name.lowercase())
             put("maxSteps", steps)
             put("result", Untrusted.wrap(text))
             if (result.text.length > limit) {

@@ -397,7 +397,8 @@ class McpServerStore(
         resultStore: com.wangzan101.mika.core.cap.mcp.McpResultStore? = null,
         workspace: String = SETTINGS_WORKSPACE,
         budgetMs: Long = CONNECT_BUDGET_MS,
-    ): McpConnections = owner.acquire(Dispatchers.IO, { c: McpConnections -> c.close() }) { connections(resultStore, workspace, budgetMs) }
+        plugins: List<McpServerConfig> = emptyList(),
+    ): McpConnections = owner.acquire(Dispatchers.IO, { c: McpConnections -> c.close() }) { connections(resultStore, workspace, budgetMs, plugins) }
 
     /**
      * 并行连接所有启用项;单个失败只记录,不抛。整段最多等 [budgetMs]:到点还没连上的这次不接,
@@ -407,8 +408,10 @@ class McpServerStore(
         resultStore: com.wangzan101.mika.core.cap.mcp.McpResultStore? = null,
         workspace: String = SETTINGS_WORKSPACE,
         budgetMs: Long = CONNECT_BUDGET_MS,
+        plugins: List<McpServerConfig> = emptyList(),
     ): McpConnections {
-        val enabled = _servers.value.filter { it.enabled }
+        require(plugins.all { it.id.startsWith("plugin/") && validate(it) == null && it.trust == "restricted" })
+        val enabled = _servers.value.filter { it.enabled } + plugins
         val done = ConcurrentHashMap<String, Result<McpConnection>>()
         try {
             withTimeoutOrNull(budgetMs) {

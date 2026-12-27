@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">وكلاء الخلفية</string>
+    <string name="background_agents_detail">السماح للمهام الجديدة بتصفح الويب ومعالجة الملفات في الخلفية. يستهلك كل وكيل من حصة النموذج.</string>
+    <string name="agent_start">تشغيل وكيل</string>
+    <string name="agent_stop">إيقاف وكيل</string>
+    <string name="agent_message">مراسلة وكيل</string>
+    <string name="agent_list">عرض الوكلاء</string>
+    <string name="agent_define">حفظ إعدادات الوكيل</string>
+</resources>

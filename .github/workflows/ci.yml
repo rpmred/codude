@@ -17,6 +17,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  swarm:
+    name: Swarm store contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_PASSWORD: local_test_only
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: companions/swarm/go.mod
+          cache-dependency-path: companions/swarm/go.sum
+      - uses: gradle/actions/setup-gradle@v6
+      - run: tools/check-swarm.sh
+        env:
+          SWARM_TEST_DATABASE: postgres://postgres:local_test_only@127.0.0.1/postgres?sslmode=disable
+
   core:
     name: core (JVM)
     runs-on: ubuntu-latest

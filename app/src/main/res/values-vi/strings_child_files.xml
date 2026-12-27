@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Dùng chung tệp trừ khi chạy song song</string>
+    <string name="files_shared">Mọi tác vụ con sửa bản gốc</string>
+    <string name="files_separate">Xem từng bản sao trước khi hợp nhất</string>
+</resources>

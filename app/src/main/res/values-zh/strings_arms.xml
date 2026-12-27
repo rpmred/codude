@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">比较方案</string>
+    <string name="arms_intro">代理在独立副本中工作，各自消耗模型额度。离开会停止任务。合并前请检查改动。</string>
+    <string name="arms_conflicts">冲突文件</string>
+    <string name="arms_safe">无冲突时合并</string>
+    <string name="arms_keep">保留两个版本</string>
+    <string name="arms_overwrite">覆盖改动的文件</string>
+    <string name="arms_empty">没有可用的 4 MiB 以内工作区</string>
+    <string name="arms_goal">每个代理的任务</string>
+    <string name="arms_count">副本数</string>
+</resources>

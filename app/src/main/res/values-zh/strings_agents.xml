@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">后台代理</string>
+    <string name="background_agents_detail">新任务可在后台并行查网页、处理文件。每个代理都会消耗模型额度。</string>
+    <string name="agent_start">启动代理</string>
+    <string name="agent_stop">停止代理</string>
+    <string name="agent_message">给代理发消息</string>
+    <string name="agent_list">查看代理</string>
+    <string name="agent_define">保存代理配置</string>
+</resources>

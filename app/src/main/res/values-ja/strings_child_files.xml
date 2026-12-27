@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">並列実行時以外は元のファイルを継承</string>
+    <string name="files_shared">全サブタスクが元の作業領域を編集</string>
+    <string name="files_separate">各サブタスクのコピーを確認してから統合</string>
+</resources>

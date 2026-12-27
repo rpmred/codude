@@ -4,6 +4,8 @@
 
 路径缩写:`core/…` = `core/src/main/kotlin/com/wangzan101/mika/core/`,`app/…` = `app/src/main/java/com/wangzan101/mika/`。
 
+子任务浏览器的真机负载探针和测量边界见[多代理协作设计](../design/specs/2026-12-26-coordination.md)。
+
 ## 1. 模块与分层
 
 仓库有两个 Gradle 模块:
@@ -63,6 +65,7 @@
 | 组 | 包 |
 |---|---|
 | `agent/` | 主循环、上下文、压缩、停止规则;一轮对话里生成的音频、图片、视频记录(`GeneratedAudio` 等) |
+| `swarm/` | 协作日志、成员、按未读消息唤醒和工作额度。SQLite 实现共用安卓与 JVM 的 SqlDb 接口。 |
 | `run/` | 运行契约、子任务、资源协调;`run/record/` 运行事件,`run/trace/` 追踪 |
 | `tool/`、`general/`、`action/` | 工具引擎与插件工具;通用工具;唯一执行入口 |
 | `capability/`、`assembly/`、`cap/<能力>/` | 能力接口;装配层;各能力(含 `cap/wechat/`、`cap/telegram/`、`cap/discord/`、`cap/slack/` 的协议客户端) |
@@ -261,7 +264,9 @@ REST 和长连接都经 `NetProxy`。
   旧版本关动画前把窗口、过渡、动画时长三项原值写进了 `TaskRecovery` 的记录;这一侧还留着:用手机的任务收尾时(`releaseAnimations`)、下次开工或启动时的恢复按记录还原,还原完清掉记录。
   有 WRITE_SECURE_SETTINGS(内置助手授过)时在本进程里直接写,否则经助手跑 `settings` 命令;用户在这期间自己改过的不覆盖。
   记录还在时 Mika 自己的界面(`ui/theme/Theme.kt` 的 `animationsOff`)按记录里的原值决定要不要动效。
-- 子任务记录在加载时把 Running 改为 Unknown,不重跑(`app/task/FileChildRunStore.kt`)。
+- 子任务各持自己的收件箱，按父、子运行编号共同寻址。代理插话只作为不可信附注，不进入用户原话。并行任务按子运行编号各挂一个工作区，单个同步任务沿用父工作区。成功结果先校验全文再截断；空回答记为 Empty，格式错误记为 InvalidResult，其他未收尾状态按中断处理。
+- `core/agents/AgentLedger.kt` 通过 SQLite 保存同步子任务、后台代理与前台派单状态。首次打开在事务中导入旧版子任务文件，保留原文件。重启后排队、运行或等待的记录改为 Unknown，不重放屏幕动作。
+- 设置 › 高级 › 后台代理默认关闭。机主任务开启后通过 `agent_list` 展开 `agent_start`、`agent_message`、`agent_stop`、`agent_define`。代理定义限定在当前对话，模型限当前任务配置的主、轻量和备援模型。后台代理不拿手机屏。运行结果与待通知标记同时提交，收件箱按编号去重。前台保留已有会话、排队和用户回答逻辑，停止沿运行编号传给后代。
 - 定时任务窗口的处理见 §10。
 
 ## 3. 主循环
@@ -842,3 +847,37 @@ REST 和长连接都经 `NetProxy`。
   存储拿 `PlainData.codec(旧别名)` 当 `KeyCipher`:写明文,读时先按旧密钥解一次;启动时 `PlainData.migrate` 把旧密文改写成明文、删掉旧密钥。应用内备份按别名取 `PlainData.cipher`,这几份进出都是明文。
   排除:密钥库加密的秘密(换机解不开)、通知原文、通话录音、沙箱、语音包、文件库附件、WebView 数据;云备份另不带 `runs/`(大小上限)。
 - **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。
+
+## 多代理执行与扩展
+
+共享协作存储通过 `RemoteSwarmStore` 连接 `companions/swarm`，测试入口为 `tools/check-swarm.sh`。PostgreSQL 独占租约时间和写入顺序的判定。
+
+- 本机协作由 SwarmHub 接入 AgentSession。SwarmScheduler 先等设备槽位，再检查该组的预算和人数。SQLite 同一事务提交回合的已读位点、结果和用量。界面查看日志不推进成员的已读位点。
+
+- JVM 电脑成员复用 core 的 RemoteWorker 和 RemoteAgent。模型与设备密钥分别留在本地，工作目录外保存凭据。电脑无桌面操作端口。
+
+- RemotePhone 保存单个加密配对。用户选择开工后，在本机配置的模型和明确分享的笔记范围内运行。远端看不到界面或手机输入操作。
+
+- 比较方案由 Alternatives 创建受限副本。WorkspaceBranch 通过 WorkspaceFileGate 读取普通文件，写回前持有 SandboxTree 独占锁。BestOf 使用独立工具清单，模型无法决定合并。
+
+- WorkflowJournal 用 SQLite 保存审批和步骤。WorkflowRunner 把核心回调接到 AndroidSandbox 的临时桥上。审批、脚本和回答都在 noBackupFilesDir。
+
+- TeamCoordinator 按 TeamPlan 执行。TeamJournal 将任务、交接内容、失败次数、用量和审批版本作为同一状态写入本机 SQLite，按旧状态比较并更新。
+
+- MemoryStore 在原有记忆文件中保存可选版本，整理与恢复使用原有写锁和同一次落盘。MemoryRuntime 在 IO 协程执行整理。
+
+- RemoteWorker.coordinate 只供协调端主动调用，沿用工作端租约和原子提交。设备休眠超过租约按连接中断处理。
+
+- LocalSources 每次从当前来源生成查询结果，SourceSearch 对接代理记录、协作记录、工作区和 Android 文件选择器。PythonDiagnostics 与内置的 Python 语法服务通过 stdio 交换 LSP 消息。
+
+- TriggerDefinition.conversationFor 从时段键计算本次执行的对话编号。TriggerSpec 和计划编辑器保存开关，派发、重启与未确认记录走同一路径。
+
+- PluginInstaller.Review 固定归档，确认后发布。PluginRegistry 提供任务级 MCP 配置、角色和钩子，不复制到用户自己的注册项中。RunHooks 连接 AgentLoop、ModelCaller 和 ToolDispatcher，前置阻断，后置出错停止后续动作。
+
+- Helpers 以独立模型会话回答旁问。HelperJobs 单独保存机主新建的后台命令，复用 SandboxJobs 的输出泵和关停流程。项目规则由 SkillDiscovery.projectRules 解析。
+
+- SwarmContractTest 在真实 TLS 与数据库上模拟多个端。原设备租约失效返回 409，改派后原设备写入返回 403。
+
+- Alternatives.workspace 按机主策略为 ChildAgentRunner 选择挂载点。副本使用独立工作区与私有基线，状态读取 AgentLedger，合并沿用 WorkspaceBranch。
+
+- SwarmSession.fork 仅由本机机主入口调用。会话内记录分叉成员名，为该成员构建精简的 priorTurns。

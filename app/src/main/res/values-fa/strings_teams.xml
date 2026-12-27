@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">بازبینی تیمی</string>
+    <string name="teams_intro">مدل‌های شما بر اساس مطالب ارائه‌شده پیش‌نویس تهیه و بررسی می‌کنند. هر مرحله توکن مصرف می‌کند.</string>
+    <string name="teams_code">بازبینی کد</string>
+    <string name="teams_light">بازبینی سبک کد</string>
+    <string name="teams_document">بازبینی سند</string>
+    <string name="teams_research">تلفیق پژوهش</string>
+    <string name="teams_errands">برنامه کارهای تلفن</string>
+    <string name="teams_approved">نسخه فعلی تأیید شد</string>
+</resources>

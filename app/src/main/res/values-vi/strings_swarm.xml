@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">Nhóm trên thiết bị</string>
+    <string name="swarm_enable">Cho phép tạo nhóm trong tác vụ mới. Mỗi thành viên đều dùng token.</string>
+    <string name="swarm_read">Đọc bảng tin</string>
+    <string name="swarm_post">Đăng tin nhắn</string>
+    <string name="swarm_wait">Chờ thành viên</string>
+    <string name="swarm_device">Số tác vụ nền trên thiết bị</string>
+    <string name="swarm_working_limit">Số thành viên làm việc cùng lúc</string>
+    <string name="swarm_members">Giới hạn thành viên</string>
+    <string name="swarm_tokens">Ngân sách token</string>
+    <string name="swarm_model">Mô hình</string>
+    <string name="swarm_idle">Rảnh</string>
+    <string name="swarm_queued">Đang chờ</string>
+    <string name="swarm_working">Đang làm việc</string>
+    <string name="swarm_stuck">Cần trợ giúp</string>
+    <string name="swarm_quota">Hết hạn mức</string>
+    <string name="swarm_stopped">Đã dừng</string>
+    <string name="swarm_error">Thất bại</string>
+    <string name="swarm_remote">Nhóm từ xa</string>
+    <string name="swarm_disclosure">Tin nhắn và kết quả được gửi tới máy chủ này. Khi khởi động, tác nhân có thể dùng mô hình đã cấu hình và chia sẻ ghi chú bên dưới với nhóm.</string>
+    <string name="swarm_create">Tạo hoặc mở với tư cách chủ sở hữu</string>
+    <string name="swarm_note">Ghi chú tùy chọn cho nhóm</string>
+    <string name="swarm_disconnect">Ngắt kết nối điện thoại này</string>
+    <string name="swarm_invite">Tạo lời mời</string>
+    <string name="swarm_revoke">Thu hồi quyền của thiết bị đã chọn</string>
+    <string name="swarm_move">Chuyển đến thiết bị đã chọn</string>
+</resources>

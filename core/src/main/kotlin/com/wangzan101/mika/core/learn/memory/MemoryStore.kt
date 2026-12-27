@@ -39,6 +39,33 @@ class MemoryStore(
     val inferenceAllowed: () -> Boolean = { false },
 ) {
     private val lock = Any()
+    @Volatile var historyEnabled = false
+
+    private fun MemoryItem.previous() =
+        (listOf(MemoryRevision(content, keywords, source, updatedAt)) + history).take(8)
+
+    /** Search folds case and whitespace. Keep the first spelling, without inferring any new facts. */
+    fun tidy() = synchronized(lock) {
+        if (!historyEnabled || !reloadIfNeeded()) return@synchronized
+        val next = _items.value.map { item ->
+            val keys = item.keywords.map(::clean).filter(String::isNotEmpty).distinctBy { it.lowercase() }
+            if (item.keepKeywords || keys == item.keywords) item
+            else item.copy(keywords = keys, history = item.previous(), updatedAt = clock())
+        }
+        if (next != _items.value) commit(next)
+    }
+
+    /** Compare against the actual revision shown in the UI. Reads and pinning may race with restore. */
+    fun restore(shown: MemoryItem, revision: MemoryRevision): Boolean = synchronized(lock) {
+        val current = _items.value.singleOrNull { it.id == shown.id } ?: return false
+        if (current.copy(pinned = shown.pinned, lastUsedAt = shown.lastUsedAt, useCount = shown.useCount) != shown ||
+            revision !in current.history) return false
+        val restored = current.copy(content = revision.content, keywords = revision.keywords, source = revision.source,
+            replaces = current.content.takeIf { it != revision.content }, updatedAt = clock(),
+            history = current.previous(), keepKeywords = true)
+        commit(_items.value.map { if (it.id == current.id) restored else it })
+        true
+    }
     // 读不出(密钥库一时不可用)时先当空的用,但不许写:写了就会用空表盖掉真正的记忆文件
     @Volatile private var loaded = false
     private val _items = MutableStateFlow(tryLoad() ?: emptyList())
@@ -97,6 +124,9 @@ class MemoryStore(
         check(text, kws, src, userAsked)?.let { return Result.failure(it) }
         val item = before.copy(
             content = text, keywords = kws, source = src, updatedAt = clock(),
+            keepKeywords = before.keepKeywords && before.keywords == kws,
+            history = if (historyEnabled && (text != before.content || kws != before.keywords || src != before.source))
+                before.previous() else before.history,
             // 还在待批准时再改,replaces 仍是上一次批准过的那份(新条目没有,为 null):「不要」只回到批准过的内容
             replaces = when {
                 before.status == MemoryStatus.pending -> before.replaces

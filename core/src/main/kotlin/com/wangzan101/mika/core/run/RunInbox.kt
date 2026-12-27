@@ -5,10 +5,13 @@ import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.tool.HandBack
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 
 /** 运行中的输入唯一入口;用户原话无限排队且逐字保留,停止信号直接送达。 */
 class RunInbox {
-    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false)
+    /** [assignment]:派活的代理给的要求,要照做;其余代理消息([fromAgent])只是材料。两种都不算用户的话。 */
+    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false, val fromAgent: Boolean = false,
+        val assignment: Boolean = false)
 
     internal interface Handler {
         suspend fun answer(text: String, askId: String?): Boolean
@@ -52,6 +55,39 @@ class RunInbox {
         else enqueue(UserSteer(messageId, text, currentTaskOnly = true))
     }
 
+    internal var onUsage: ((String, com.wangzan101.mika.core.model.Usage?) -> Unit)? = null
+
+    private val workers = mutableSetOf<String>()
+    private val delivered = mutableSetOf<String>()
+    private val readyToFinish = MutableStateFlow(true)
+
+    internal fun expectAgent(id: String) = synchronized(lock) {
+        check(!closed && !stopRequested && workers.add(id))
+        readyToFinish.value = steers.isNotEmpty()
+    }
+
+    internal suspend fun awaitAgentOrInput() { readyToFinish.first { it } }
+
+    internal fun releaseAgent(id: String) = synchronized(lock) {
+        workers.remove(id)
+        readyToFinish.value = workers.isEmpty() || steers.isNotEmpty()
+    }
+
+    private val receipts = mutableMapOf<String, () -> Unit>()
+
+    internal fun wake(id: String, text: String, consumed: (() -> Unit)? = null): InputReceipt = synchronized(lock) {
+        if (closed || stopRequested) return InputReceipt.Closed
+        if (!delivered.add(id)) return InputReceipt.Accepted
+        workers.remove(id)
+        if (consumed != null) receipts[id] = consumed
+        agentMessage(id, text)
+    }
+
+    internal fun agentMessage(messageId: String, text: String, assignment: Boolean = false): InputReceipt = synchronized(lock) {
+        if (closed || stopRequested) InputReceipt.Closed
+        else enqueue(UserSteer(messageId, text, currentTaskOnly = true, fromAgent = true, assignment = assignment))
+    }
+
     suspend fun send(input: RunInput): InputReceipt = when (input) {
         is RunInput.Steer -> steer(input.messageId, input.text)
         is RunInput.Redirect -> steer(input.messageId, input.text)
@@ -71,6 +107,7 @@ class RunInbox {
 
     private fun enqueue(steer: UserSteer): InputReceipt {
         steers += steer
+        readyToFinish.value = true
         pending.value = true
         redirects.trySend(Unit)
         return InputReceipt.Accepted
@@ -82,6 +119,7 @@ class RunInbox {
         if (closed || i < 0 || steers[i].currentTaskOnly) return@synchronized false
         steers.removeAt(i)
         pending.value = steers.isNotEmpty()
+        readyToFinish.value = workers.isEmpty() || steers.isNotEmpty()
         if (steers.isEmpty()) while (redirects.tryReceive().isSuccess) Unit
         true
     }
@@ -90,18 +128,25 @@ class RunInbox {
     fun hasSteers(): Boolean = synchronized(lock) { steers.isNotEmpty() }
 
     /** 只在模型调用之前或一批工具完成之后取;清除已不再需要的 redirect 唤醒。 */
-    internal fun takeSteers(): List<UserSteer> = synchronized(lock) {
-        val out = steers.toList()
-        steers.clear()
-        pending.value = false
-        while (redirects.tryReceive().isSuccess) Unit
-        out
+    internal fun takeSteers(): List<UserSteer> {
+        val (out, callbacks) = synchronized(lock) {
+            val out = steers.toList()
+            steers.clear()
+            readyToFinish.value = workers.isEmpty()
+            pending.value = false
+            while (redirects.tryReceive().isSuccess) Unit
+            out to out.mapNotNull { receipts.remove(it.messageId) }
+        }
+        // Never hold the inbox lock over disk I/O. Failed acknowledgements remain replayable.
+        callbacks.forEach { callback -> runCatching { callback() } }
+        return out
     }
 
     /** 收尾以后还没消费的插话交给宿主作为下一任务。 */
     internal fun close(): List<UserSteer> = synchronized(lock) {
         if (closed) return@synchronized remaining
         closed = true
+        readyToFinish.value = true
         handler = null
         redirects.close()
         pending.value = false
@@ -114,7 +159,7 @@ class RunInbox {
      * 没有就关上(返回 true),此后的插话才成为下一任务。看和关在同一把锁里,中间插不进话。
      */
     internal fun closeUnlessSteered(): Boolean = synchronized(lock) {
-        if (steers.isNotEmpty()) return@synchronized false
+        if (steers.isNotEmpty() || workers.isNotEmpty()) return@synchronized false
         close()
         true
     }

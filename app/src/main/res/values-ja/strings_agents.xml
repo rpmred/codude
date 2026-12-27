@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">バックグラウンドエージェント</string>
+    <string name="background_agents_detail">新しいタスクでウェブ検索やファイル処理を並行して実行します。各エージェントがモデルのトークンを消費します。</string>
+    <string name="agent_start">エージェントを起動</string>
+    <string name="agent_stop">エージェントを停止</string>
+    <string name="agent_message">エージェントにメッセージを送信</string>
+    <string name="agent_list">エージェントを表示</string>
+    <string name="agent_define">エージェントの設定を保存</string>
+</resources>

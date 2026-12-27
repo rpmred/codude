@@ -246,6 +246,7 @@ class ToolDispatcher internal constructor(
     private var executed = 0
 
     /** 宿主可提供运行级人工控制；核心不依赖界面或设备输入实现。 */
+    var runHooks: com.wangzan101.mika.core.agent.RunHooks? = null
     var manualControl: com.wangzan101.mika.core.run.ManualControl? = null
     private val manualObserver = com.wangzan101.mika.core.run.ManualControl.Observer()
 
@@ -317,7 +318,8 @@ class ToolDispatcher internal constructor(
         }
         shots.idAsSnapshot(args.o)?.let { return it }
         misaimed(call.name, args.o)?.let { return it }
-        return execute(args)
+        runHooks?.before(call.name, tool.risk, args.o)
+        return execute(args).also { runHooks?.after(call.name, verb(call.name), it.content) }
     }
 
     /** 只并发执行读取本身。工具组和证据账本由调用方按模型顺序逐一收尾。 */
@@ -453,6 +455,7 @@ class ToolDispatcher internal constructor(
     internal fun declared(name: String): AgentTool? = registry.declared(name)
 
     /** 工具声明的风险;不认识的名字为 null。 */
+    fun needsResultRead(name: String) = registry.declared(name)?.needsResultRead != false
     fun declaredRisk(name: String): Risk? = registry.declared(name)?.risk
     /** 工具按这次的参数声明的审批风险(不在屏上的工具才有);没声明为 null。 */
     fun approvalRisk(name: String, args: JsonObject = JsonObject(emptyMap())): com.wangzan101.mika.core.action.Risk? =

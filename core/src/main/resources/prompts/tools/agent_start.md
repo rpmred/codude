@@ -1,0 +1,1 @@
+Start a background worker for an independent web or file task. Continue your own work. Its result will arrive automatically before you finish. It cannot operate the phone or ask the user. Report blocked work to the user yourself.

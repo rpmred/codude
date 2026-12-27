@@ -1,0 +1,27 @@
+<resources>
+    <string name="swarm_title">فرق محلية</string>
+    <string name="swarm_enable">السماح بالفرق في المهام الجديدة. يستهلك كل عضو رموز النموذج.</string>
+    <string name="swarm_read">قراءة اللوحة</string>
+    <string name="swarm_post">نشر رسالة</string>
+    <string name="swarm_wait">انتظار الأعضاء</string>
+    <string name="swarm_device">مهام الخلفية على الجهاز</string>
+    <string name="swarm_working_limit">الأعضاء العاملون معًا</string>
+    <string name="swarm_members">حد الأعضاء</string>
+    <string name="swarm_tokens">ميزانية الرموز</string>
+    <string name="swarm_model">النموذج</string>
+    <string name="swarm_idle">خامل</string>
+    <string name="swarm_queued">في الانتظار</string>
+    <string name="swarm_working">يعمل</string>
+    <string name="swarm_stuck">يحتاج إلى مساعدة</string>
+    <string name="swarm_quota">نفدت الحصة</string>
+    <string name="swarm_stopped">متوقف</string>
+    <string name="swarm_error">فشل</string>
+    <string name="swarm_remote">فرق بعيدة</string>
+    <string name="swarm_disclosure">تُرسل الرسائل والنتائج إلى هذا الخادم. عند تشغيل الوكيل يمكنه استخدام نماذجك ومشاركة الملاحظة أدناه مع الفريق.</string>
+    <string name="swarm_create">إنشاء أو فتح بصفتك المالك</string>
+    <string name="swarm_note">ملاحظة اختيارية للفريق</string>
+    <string name="swarm_disconnect">فصل هذا الهاتف</string>
+    <string name="swarm_invite">إنشاء دعوة</string>
+    <string name="swarm_revoke">إلغاء وصول الجهاز المحدد</string>
+    <string name="swarm_move">النقل إلى الجهاز المحدد</string>
+</resources>

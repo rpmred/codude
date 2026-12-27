@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">Отдельные вопросы и процессы</string>
+    <string name="helpers_question">Задать вопрос без истории</string>
+    <string name="helpers_detail">Доверенная команда выполняется без сети, может менять файлы и продолжит работу после выхода со страницы.</string>
+    <string name="team_goal">Дорабатывать до достижения цели</string>
+</resources>

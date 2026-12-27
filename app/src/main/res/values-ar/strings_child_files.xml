@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">توريث الملفات إلا عند التنفيذ المتوازي</string>
+    <string name="files_shared">كل المهام الفرعية تعدل مساحة العمل الأصلية</string>
+    <string name="files_separate">مراجعة نسخة كل مهمة قبل الدمج</string>
+</resources>

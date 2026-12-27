@@ -3,17 +3,16 @@ package com.wangzan101.mika.core.run
 import com.wangzan101.mika.core.agent.AgentLoop
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.model.takeWhole
-import com.wangzan101.mika.core.run.ResourceScope
-import com.wangzan101.mika.core.run.RunId
-import com.wangzan101.mika.core.run.RunInbox
-import com.wangzan101.mika.core.run.RunSpec
+import com.google.gson.Strictness
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.wangzan101.mika.core.agent.FailureCode
+import com.wangzan101.mika.core.run.record.Redactor
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
-@Serializable enum class ChildPhase { Running, Completed, Failed, Interrupted, Unknown }
+@Serializable enum class ChildPhase { Running, Completed, Failed, Interrupted, Unknown, Empty, InvalidResult, Queued, Waiting }
 
 @Serializable data class ChildRecord(val id: String, val parentId: String, val phase: ChildPhase,
     val result: String? = null, val atMs: Long,
@@ -32,7 +31,7 @@ fun interface ChildRunHost { suspend fun spawn(spec: RunSpec, format: String?): 
 
 /** 子 Run 先保存结论预览再交给父 Run；父 Run 消失时保留 Unknown 记录，不自动重跑。 */
 class ChildAgentRunner(
-    private val create: (RunSpec, ResourceScope) -> AgentLoop,
+    private val create: suspend (RunSpec, ResourceScope) -> AgentLoop,
     private val store: ChildRunStore,
     private val ownerAlive: (RunId) -> Boolean = { true },
     private val clock: () -> Long = System::currentTimeMillis,
@@ -44,62 +43,95 @@ class ChildAgentRunner(
         clock: () -> Long = System::currentTimeMillis,
     ) : this({ spec, _ -> create(spec) }, store, ownerAlive, clock)
 
-    private val active = HashMap<RunId, MutableSet<AgentLoop>>()
+    private data class Active(val parent: RunId, val inbox: RunInbox)
+    private val active = mutableMapOf<RunId, Active>()
 
-    override suspend fun spawn(spec: RunSpec, format: String?): ChildResult {
+    private fun inbox(parent: RunId, child: RunId) =
+        synchronized(active) { active[child]?.takeIf { it.parent == parent }?.inbox }
+
+    fun stop(parent: RunId, child: RunId) = inbox(parent, child)?.cancel() == InputReceipt.Accepted
+
+    fun message(parent: RunId, child: RunId, messageId: String, text: String): Boolean {
+        require(messageId.isNotBlank() && text.isNotBlank())
+        return inbox(parent, child)?.agentMessage(messageId, text, assignment = true) == InputReceipt.Accepted
+    }
+
+    fun cancelAll(parent: RunId) {
+        synchronized(active) { active.values.filter { it.parent == parent } }.forEach { it.inbox.cancel() }
+    }
+
+    override suspend fun spawn(spec: RunSpec, format: String?) = runWithInbox(spec, format, RunInbox())
+
+    /** [label]:记录和界面上说明这个子任务在干什么的那一句;任务原文里另加了角色等要求时单独给。 */
+    internal suspend fun runWithInbox(spec: RunSpec, format: String?, inbox: RunInbox, label: String = spec.goal): ChildResult {
         val resources = ResourceScope()
         try {
-            return runChild(spec, format, resources)
+            return runChild(spec, format, resources, inbox, label)
         } finally {
             resources.close()
         }
     }
 
-    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope): ChildResult {
+    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope, inbox: RunInbox, label: String): ChildResult {
         require(spec.parent != null && spec.provenance.origin == com.wangzan101.mika.core.run.RunOrigin.Child)
         val parent = spec.parent
-        val agent = create(spec, resources)
-        val goal = spec.goal.takeWhole(200)
-        synchronized(active) { active.getOrPut(parent) { mutableSetOf() } += agent }
+        val running = ChildRecord(spec.id.value, parent.value, ChildPhase.Running, atMs = clock(), goal = label.takeWhole(200))
+        synchronized(active) {
+            check(spec.id !in active) { "duplicate child id" }
+            active[spec.id] = Active(parent, inbox)
+        }
         try {
-            store.save(ChildRecord(spec.id.value, parent.value, ChildPhase.Running, atMs = clock(), goal = goal))
-            val end = agent.run(spec, RunInbox())
-            val raw = when (end) {
-                is TaskState.Succeeded -> end.answer
-                is TaskState.Failed -> end.reason
-                TaskState.Cancelled -> INTERRUPTED
-                else -> "no result"
+            store.save(running)
+            val result = try {
+                val end = create(spec, resources).run(spec, inbox)
+                childOutcome(spec.id, end, format)
+            } catch (e: CancellationException) {
+                store.save(running.copy(phase = ChildPhase.Interrupted, result = INTERRUPTED, atMs = clock()))
+                throw e
+            } catch (e: Exception) {
+                ChildResult(spec.id, ChildPhase.Failed, Redactor.text(e.message ?: "child failed"))
             }
-            // 失败不能记成完成:spawn_agent 的 ok 就是按 Completed 判的,以前 Failed 被写成 Completed,
-            // 父模型会把失败的子任务当成成功结果汇总。
-            val phase = when (end) {
-                is TaskState.Failed -> ChildPhase.Failed
-                TaskState.Cancelled -> ChildPhase.Interrupted
-                else -> ChildPhase.Completed
-            }
-            val checked = if (format == "json" && runCatching { Json.parseToJsonElement(raw) }.isFailure)
-                "$raw\n(the child run's JSON did not pass validation; the original text is kept)" else raw
-            // 只截短落盘预览;交回父 Run 的原文由 spawn_agent 按本次请求的额度截断并报告原长。
-            val preview = checked.takeWhole(MAX_RESULT_CHARS)
-            store.save(ChildRecord(spec.id.value, parent.value, phase, preview, clock(), goal = goal))
-            if (!ownerAlive(parent)) {
-                store.save(ChildRecord(spec.id.value, parent.value, ChildPhase.Unknown, preview, clock(), goal = goal))
-                return ChildResult(spec.id, ChildPhase.Unknown, checked)
-            }
-            return ChildResult(spec.id, phase, checked)
-        } catch (e: CancellationException) {
-            withContext(NonCancellable) { store.save(ChildRecord(spec.id.value, parent.value, ChildPhase.Interrupted, INTERRUPTED, clock(), goal = goal)) }
-            throw e
+            val saved = running.copy(phase = result.phase, result = result.text.takeWhole(MAX_RESULT_CHARS), atMs = clock())
+            store.save(saved)
+            if (ownerAlive(parent)) return result
+            store.save(saved.copy(phase = ChildPhase.Unknown, atMs = clock()))
+            return result.copy(phase = ChildPhase.Unknown)
         } finally {
-            synchronized(active) { active[parent]?.remove(agent); if (active[parent]?.isEmpty() == true) active.remove(parent) }
+            inbox.close()
+            synchronized(active) { active.remove(spec.id) }
         }
     }
 
-    fun cancelAll(parent: RunId) { synchronized(active) { active[parent]?.toList() }.orEmpty().forEach(AgentLoop::cancel) }
-
     companion object {
-        /** 子任务记录的落盘预览上限,不是交回父任务的结果上限。 */
         const val MAX_RESULT_CHARS = 4000
         private const val INTERRUPTED = "interrupted"
+
+        internal fun childOutcome(id: RunId, end: TaskState, format: String?): ChildResult = when (end) {
+            is TaskState.Succeeded -> ChildResult(id, ChildPhase.Completed, end.answer).validated(format)
+            is TaskState.Failed -> ChildResult(id,
+                if (end.code == FailureCode.NoAnswer) ChildPhase.Empty else ChildPhase.Failed, end.reason)
+            TaskState.Cancelled -> ChildResult(id, ChildPhase.Interrupted, INTERRUPTED)
+            TaskState.Idle, is TaskState.Running, is TaskState.Held, is TaskState.WaitingConfirmation,
+            is TaskState.WaitingInput, is TaskState.WaitingTakeover -> ChildResult(id, ChildPhase.Interrupted, "no terminal result")
+        }
     }
+}
+
+/** 先校验原文再截断。JsonElement 允许未加引号的字面量，不能用它判断是否符合 JSON 语法。 */
+internal fun ChildResult.validated(format: String?): ChildResult {
+    if (phase != ChildPhase.Completed) return this
+    if (text.isBlank()) return copy(phase = ChildPhase.Empty)
+    if (format == "json" && !strictJson(text)) return copy(phase = ChildPhase.InvalidResult,
+        text = "$text\n(the child run's JSON did not pass validation; the original text is kept)")
+    return this
+}
+
+private fun strictJson(text: String): Boolean = try {
+    JsonReader(text.reader()).use {
+        it.strictness = Strictness.STRICT
+        it.skipValue()
+        it.peek() == JsonToken.END_DOCUMENT
+    }
+} catch (_: IOException) {
+    false
 }

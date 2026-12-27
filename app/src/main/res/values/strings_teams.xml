@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Team review</string>
+    <string name="teams_intro">Use configured models to draft and check work from the material you provide. Each stage uses tokens.</string>
+    <string name="teams_code">Code review</string>
+    <string name="teams_light">Light code review</string>
+    <string name="teams_document">Document review</string>
+    <string name="teams_research">Research synthesis</string>
+    <string name="teams_errands">Phone errand planning</string>
+    <string name="teams_approved">Current revision approved</string>
+</resources>

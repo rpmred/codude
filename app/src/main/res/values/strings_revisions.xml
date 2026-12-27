@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">Clean up duplicate keywords and keep eight revisions</string>
+    <string name="memory_versions">Revision history</string>
+</resources>

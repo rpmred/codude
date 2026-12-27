@@ -37,6 +37,7 @@ import com.wangzan101.mika.voice.ui.nameOf
 data class Row(
     val id: String, val kind: MemoryKind, val content: String, val keywords: List<String>, val source: String,
     val pinned: Boolean, val pending: Boolean, val replaces: String?,
+    val snapshot: MemoryItem? = null,
 )
 
 /** [message] 是一次性的提示(比如「这类信息我不会记」)。 */
@@ -82,6 +83,11 @@ class MemoryViewModel(
         )
     }.stateIn(scope, SharingStarted.Eagerly, MemoryUi())
 
+    fun restore(item: MemoryItem, revision: com.wangzan101.mika.core.learn.memory.MemoryRevision) {
+        if (!runCatching { store.restore(item, revision) }.getOrDefault(false))
+            local.update { it.copy(message = tr(R.string.memory_not_changed)) }
+    }
+
     fun search(q: String) = local.update { it.copy(query = q) }
     fun dismissMessage() = local.update { it.copy(message = null) }
 
@@ -110,7 +116,7 @@ class MemoryViewModel(
         // 用户主动查找:内容或检索词里包含所搜词语的都列出来
         else MemoryIndex(items).lookup(query, items.size.coerceAtLeast(1), includePending = true).map { it.first }
 
-    private fun row(m: MemoryItem) = Row(m.id, m.kind, m.content, m.keywords, sourceLine(m.source), m.pinned, m.status == MemoryStatus.pending, m.replaces)
+    private fun row(m: MemoryItem) = Row(m.id, m.kind, m.content, m.keywords, sourceLine(m.source), m.pinned, m.status == MemoryStatus.pending, m.replaces, m.takeIf { it.history.isNotEmpty() })
 
     // ---- 技能分段 ----
     private fun skillsUi(): SkillsUi = skills?.let { SkillsUi.of(it) } ?: SkillsUi()

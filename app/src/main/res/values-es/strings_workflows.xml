@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Flujos de Python</string>
+    <string name="flow_description">Ejecuta scripts de confianza sin conexión en Linux. Reanudar vuelve a ejecutar el script y reutiliza los resultados guardados del agente.</string>
+    <string name="flow_grant">Permitir llamadas al agente de texto</string>
+    <string name="flow_resume">Reanudar pasos guardados</string>
+    <string name="flow_approve">Aprobar e iniciar otra ejecución</string>
+</resources>

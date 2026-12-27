@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">백그라운드 에이전트</string>
+    <string name="background_agents_detail">새 작업에서 웹 검색과 파일 처리를 동시에 실행합니다. 에이전트마다 모델 토큰을 사용합니다.</string>
+    <string name="agent_start">에이전트 시작</string>
+    <string name="agent_stop">에이전트 중지</string>
+    <string name="agent_message">에이전트에 메시지 보내기</string>
+    <string name="agent_list">에이전트 보기</string>
+    <string name="agent_define">에이전트 설정 저장</string>
+</resources>

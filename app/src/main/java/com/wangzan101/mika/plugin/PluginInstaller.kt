@@ -37,25 +37,49 @@ class PluginInstaller(
 ) {
     private val pluginsDir: File get() = File(filesDir, "plugins")
 
-    /** SAF 选中的 zip:先复制到缓存,再走 [installZip]。复制/解析都在调用方的 IO 线程上。 */
-    fun install(uri: Uri, resolver: ContentResolver): Result<PluginRecord> = runCatching {
-        val dir = File(cacheDir, "plugin-install").apply { mkdirs() }
-        val temp = File(dir, "${UUID.randomUUID()}.zip")
-        try {
-            val input = resolver.openInputStream(uri)
-                ?: throw PluginInstallException(PluginErrors.IO, "cannot open the selected file")
-            input.use { from -> temp.outputStream().use { from.copyTo(it) } }
-            if (temp.length() > maxBytes) throw PluginInstallException(PluginErrors.TOO_LARGE, "zip is too large")
-            installZipOrThrow(temp)
-        } finally {
-            temp.delete()
+    /** Review an immutable copy. No files enter the active registry before confirmation. */
+    class Review internal constructor(val manifest: PluginManifest, val origin: String, private val publish: () -> PluginRecord) {
+        fun approve(): Result<PluginRecord> = runCatching(publish)
+    }
+
+    fun review(uri: Uri, resolver: ContentResolver): Result<Review> = runCatching {
+        require(uri.scheme == "content")
+        val input = resolver.openInputStream(uri) ?: throw PluginInstallException(PluginErrors.IO)
+        input.use { review(it, uri.authority.orEmpty()) }
+    }
+
+    internal fun review(input: InputStream, origin: String): Review {
+        val bytes = ByteArrayOutputStream().also { copyLimited(input, it, maxBytes) }.toByteArray()
+        val manifest = java.util.zip.ZipInputStream(bytes.inputStream()).use { stream ->
+            var entry = stream.nextEntry
+            var scanned = 0L
+            val skip = object : java.io.OutputStream() {
+                override fun write(b: Int) {}
+                override fun write(bytes: ByteArray, off: Int, len: Int) {}
+            }
+            while (entry != null && entry.name != MANIFEST) {
+                scanned += copyLimited(stream, skip, maxBytes - scanned)
+                entry = stream.nextEntry
+            }
+            if (entry == null) throw PluginInstallException(PluginErrors.MISSING_MANIFEST)
+            PluginManifest.parse(stream.readLimited(MANIFEST_LIMIT)).also {
+                it.validate(appVersion).firstOrNull()?.let { code -> throw PluginInstallException(code) }
+            }
+        }
+        return Review(manifest, origin) {
+            val dir = File(cacheDir, "plugin-install").apply { mkdirs() }
+            val temp = File.createTempFile("approved-", ".zip", dir)
+            try {
+                temp.writeBytes(bytes)
+                installZipOrThrow(temp, manifest).copy(origin = origin, reviewed = true)
+            } finally { temp.delete() }
         }
     }
 
     /** 测试与内部使用的入口:直接装一个本地 zip 文件。 */
     fun installZip(zip: File): Result<PluginRecord> = runCatching { installZipOrThrow(zip) }
 
-    private fun installZipOrThrow(zip: File): PluginRecord {
+    private fun installZipOrThrow(zip: File, reviewed: PluginManifest? = null): PluginRecord {
         pluginsDir.mkdirs()
         val token = UUID.randomUUID().toString()
         val staging = File(File(pluginsDir, STAGING), token)
@@ -66,7 +90,8 @@ class PluginInstaller(
                 val entries = zf.entries().toList()
                 if (entries.isEmpty()) throw PluginInstallException(PluginErrors.MISSING_MANIFEST, "zip is empty")
                 if (entries.size > MAX_ENTRIES) throw PluginInstallException(PluginErrors.TOO_LARGE, "too many files")
-                for (e in entries) checkName(e.name)
+                val names = mutableSetOf<String>()
+                for (e in entries) if (!names.add(checkName(e.name))) throw PluginInstallException(PluginErrors.UNSAFE_PATH)
                 val manifestEntry = entries.firstOrNull { it.name == MANIFEST }
                     ?: throw PluginInstallException(PluginErrors.MISSING_MANIFEST, "manifest.json missing at the root")
                 val text = zf.getInputStream(manifestEntry).use { it.readLimited(MANIFEST_LIMIT) }
@@ -102,6 +127,8 @@ class PluginInstaller(
             }
 
             val m = manifest!!
+            if ((reviewed != null && m != reviewed) || PluginManifest.parse(File(staging, MANIFEST).readText()) != m)
+                throw PluginInstallException(PluginErrors.INVALID_MANIFEST)
             for (s in m.skills) {
                 if (!File(staging, "${s.path}/SKILL.md").isFile) {
                     throw PluginInstallException(PluginErrors.INVALID_MANIFEST, "skill ${s.name} has no SKILL.md")
@@ -118,7 +145,14 @@ class PluginInstaller(
                 if (replaced) trash.renameTo(target)
                 throw PluginInstallException(PluginErrors.IO, "could not move the new version into place")
             }
-            if (trash.exists()) trash.deleteRecursively()
+            if (trash.exists()) {
+                val previous = File(pluginsDir, "$TRASH/previous/${m.id}")
+                previous.parentFile?.mkdirs()
+                if ((previous.exists() && !previous.deleteRecursively()) || !trash.renameTo(previous)) {
+                    check(target.renameTo(staging) && trash.renameTo(target))
+                    throw PluginInstallException(PluginErrors.IO)
+                }
+            }
             return PluginRecord(
                 id = m.id,
                 name = m.name,

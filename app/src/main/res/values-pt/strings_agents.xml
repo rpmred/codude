@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Agentes em segundo plano</string>
+    <string name="background_agents_detail">Permita que novas tarefas consultem a web e processem arquivos em paralelo. Cada agente usa tokens do modelo.</string>
+    <string name="agent_start">Iniciar agente</string>
+    <string name="agent_stop">Parar agente</string>
+    <string name="agent_message">Enviar mensagem ao agente</string>
+    <string name="agent_list">Ver agentes</string>
+    <string name="agent_define">Salvar configuração do agente</string>
+</resources>

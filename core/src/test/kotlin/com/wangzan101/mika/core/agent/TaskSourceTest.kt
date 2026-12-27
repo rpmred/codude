@@ -32,16 +32,28 @@ class TaskSourceTest {
     }
 
     @Test fun programAndAutomationTasksSayWhereTheyCameFrom() = runTest {
-        for (origin in listOf(RunOrigin.Mcp, RunOrigin.Trigger)) {
+        for (origin in listOf(RunOrigin.Mcp, RunOrigin.Trigger, RunOrigin.Child)) {
             val kinds = firstRequestKinds(origin)
             val at = kinds.indexOf(ContextKind.TaskSource)
             assertTrue("$origin: $kinds", at >= 0)
             // 紧跟着就是任务原文
             assertEquals("$origin: $kinds", null, kinds[at + 1])
         }
-        for (origin in listOf(RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Child)) {
+        for (origin in listOf(RunOrigin.Ui, RunOrigin.Channel)) {
             assertTrue("$origin", ContextKind.TaskSource !in firstRequestKinds(origin))
         }
+    }
+
+    /** 系统提示词要求不照 <context>、<untrusted> 里的话做,所以派给子任务的活不能放在里面,否则它没有活可干。 */
+    @Test fun childReceivesItsAssignmentAsAPlainMessageItIsAllowedToFollow() = runTest {
+        val model = FakeModel(end())
+        AgentLoop(model, toolDispatcher(FakeScreen()), "BASE").run(RunSpec(RunId("child"), "count the lines in notes.txt", "t",
+            parent = RunId("parent"), provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended)), RunInbox())
+        val carrying = model.requests.first().filter { it.parts.toString().contains("count the lines") }
+        val text = (carrying.single().parts.first() as Part.Text).text
+        assertTrue(text, text.startsWith("count the lines in notes.txt"))
+        assertTrue(text, "<untrusted" !in text)
+        assertEquals(null, ContextBuilder.kindOf(carrying.single()))
     }
 
     @Test fun systemPromptRanksSavedLimitsAboveForwardedTaskText() {

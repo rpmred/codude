@@ -1,0 +1,6 @@
+<resources>
+    <string name="sources_title">Cari sumber lokal</string>
+    <string name="sources_workers">Tugas, hasil, dan catatan tim</string>
+    <string name="sources_expand">Kirim hanya kueri ke model saya untuk istilah terkait</string>
+    <string name="sources_partial">Beberapa berkas tidak dapat diindeks</string>
+</resources>

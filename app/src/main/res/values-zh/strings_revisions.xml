@@ -1,0 +1,4 @@
+<resources>
+    <string name="memory_tidy">整理重复关键词并保留八版记录</string>
+    <string name="memory_versions">版本记录</string>
+</resources>

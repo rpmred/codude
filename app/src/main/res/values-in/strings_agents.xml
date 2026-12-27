@@ -1,0 +1,9 @@
+<resources>
+    <string name="background_agents">Agen latar belakang</string>
+    <string name="background_agents_detail">Izinkan tugas baru menelusuri web dan mengolah berkas di latar belakang. Setiap agen menggunakan token model.</string>
+    <string name="agent_start">Mulai agen</string>
+    <string name="agent_stop">Hentikan agen</string>
+    <string name="agent_message">Kirim pesan ke agen</string>
+    <string name="agent_list">Lihat agen</string>
+    <string name="agent_define">Simpan pengaturan agen</string>
+</resources>

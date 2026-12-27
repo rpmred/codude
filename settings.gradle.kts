@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Mika"
 include(":core", ":app")
+include(":companions:worker")

@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python 워크플로</string>
+    <string name="flow_description">신뢰할 수 있는 스크립트를 Linux에서 오프라인으로 실행합니다. 재개하면 스크립트를 다시 실행하고 저장한 에이전트 결과를 사용합니다.</string>
+    <string name="flow_grant">텍스트 에이전트 호출 허용</string>
+    <string name="flow_resume">저장된 단계에서 재개</string>
+    <string name="flow_approve">승인하고 새로 시작</string>
+</resources>

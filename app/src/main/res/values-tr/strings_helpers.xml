@@ -1,0 +1,6 @@
+<resources>
+    <string name="helpers_title">Ayrı sorular ve yardımcı işlemler</string>
+    <string name="helpers_question">Geçmiş olmadan sor</string>
+    <string name="helpers_detail">Güvenilir komutu çevrimdışı çalıştırın. Dosyaları değiştirebilir ve sayfadan ayrıldıktan sonra çalışmaya devam eder.</string>
+    <string name="team_goal">Hedefe ulaşana kadar düzenle</string>
+</resources>

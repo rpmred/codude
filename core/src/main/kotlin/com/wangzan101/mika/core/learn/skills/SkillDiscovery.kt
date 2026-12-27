@@ -112,6 +112,18 @@ object SkillDiscovery {
     }
 
     /** 同一次导入里重名的加序号。 */
+    fun projectRules(tree: Map<String, ByteArray>): List<ImportCandidate> {
+        val paths = tree.keys.filter { path ->
+            SkillTree.safe(path) && (path in setOf("CLAUDE.md", "AGENTS.md", ".cursorrules") ||
+                (path.startsWith(".cursor/rules/") && path.endsWith(".mdc")) ||
+                (path.startsWith(".claude/rules/") && path.endsWith(".md")) ||
+                (path.startsWith(".codex/prompts/") && path.endsWith(".md")))
+        }
+        return unique(paths.sorted().map { path ->
+            build(tree, path, path, standard = false, taken = emptySet()).copy(codexManualOnly = true)
+        })
+    }
+
     private fun unique(list: List<ImportCandidate>): List<ImportCandidate> {
         val seen = HashMap<String, Int>()
         return list.map { c ->

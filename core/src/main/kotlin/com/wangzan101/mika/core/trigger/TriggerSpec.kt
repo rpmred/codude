@@ -24,6 +24,7 @@ data class TriggerSpec(
     val executionWindows: List<ExecutionWindow> = emptyList(),
     val executionWindowFollowsDevice: Boolean? = null,
     val preauthorizedCallNumber: String? = null,
+    val newChatPerRun: Boolean = false,
 ) {
     /** 排期规则:按什么重复、当地钟点落在哪个时区、那个时区跟不跟设备。 */
     val schedule: ScheduleRule
@@ -96,7 +97,7 @@ val TriggerDefinition.spec: TriggerSpec
         notifyWhen = notifyWhen, cooldownMs = cooldownMs,
         executionWindowZone = executionWindowZone, executionWindows = executionWindows,
         executionWindowFollowsDevice = executionWindowFollowsDevice,
-        preauthorizedCallNumber = preauthorizedCallNumber,
+        preauthorizedCallNumber = preauthorizedCallNumber, newChatPerRun = newChatPerRun,
     )
 
 val TriggerDefinition.state: TriggerState
@@ -109,7 +110,7 @@ fun TriggerDefinition.withSpec(spec: TriggerSpec): TriggerDefinition = copy(
     notifyWhen = spec.notifyWhen, cooldownMs = spec.cooldownMs,
     executionWindowZone = spec.executionWindowZone, executionWindows = spec.executionWindows,
     executionWindowFollowsDevice = spec.executionWindowFollowsDevice,
-    preauthorizedCallNumber = spec.preauthorizedCallNumber,
+    preauthorizedCallNumber = spec.preauthorizedCallNumber, newChatPerRun = spec.newChatPerRun,
 )
 
 fun TriggerDefinition.withState(state: TriggerState): TriggerDefinition = copy(

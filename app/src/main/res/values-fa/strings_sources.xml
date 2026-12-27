@@ -1,0 +1,6 @@
+<resources>
+    <string name="sources_title">جستجو در منابع محلی</string>
+    <string name="sources_workers">وظایف، نتایج و گزارش‌های گروه</string>
+    <string name="sources_expand">فرستادن فقط پرسش به مدل من برای یافتن واژه‌های مرتبط</string>
+    <string name="sources_partial">برخی پرونده‌ها نمایه‌سازی نشدند</string>
+</resources>

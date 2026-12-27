@@ -23,6 +23,7 @@ data class OriginCapabilities(
     /** 不管「自主模式」开没开,付款、打电话、卸载清空照样先问(电脑交来的任务:别人能让 Mika 动手的入口)。 */
     val alwaysAsk: Boolean = false,
     val childAgents: Boolean = false,
+    val backgroundAgents: Boolean = false,
     /** 看/操作 Mika 自己的界面。 */
     val selfPort: Boolean = false,
     /** 读设备文件、从设备文件和授权文件夹导入工作区(相册导入不看来源)。 */
@@ -40,7 +41,8 @@ data class OriginCapabilities(
 ) {
     companion object {
         fun of(run: RunProvenance): OriginCapabilities = when {
-            run.ownerTask -> OriginCapabilities(childAgents = true, selfPort = run.origin == RunOrigin.Ui, deviceImports = true,
+            run.origin == RunOrigin.Child -> OriginCapabilities()
+            run.ownerTask -> OriginCapabilities(childAgents = true, backgroundAgents = true, selfPort = run.origin == RunOrigin.Ui, deviceImports = true,
                 schedule = run.origin != RunOrigin.Trigger, scheduleAdmin = run.origin != RunOrigin.Trigger,
                 notices = true, channelOwner = true, media = true)
             run.origin == RunOrigin.Channel -> OriginCapabilities(schedule = true, scheduleAdmin = true)

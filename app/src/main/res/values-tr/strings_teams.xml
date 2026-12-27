@@ -1,0 +1,10 @@
+<resources>
+    <string name="teams_title">Ekip incelemesi</string>
+    <string name="teams_intro">Modelleriniz sağladığınız malzemelerden taslak oluşturur ve kontrol eder. Her aşama belirteç kullanır.</string>
+    <string name="teams_code">Kod incelemesi</string>
+    <string name="teams_light">Hafif kod incelemesi</string>
+    <string name="teams_document">Belge incelemesi</string>
+    <string name="teams_research">Araştırma sentezi</string>
+    <string name="teams_errands">Telefon işi planı</string>
+    <string name="teams_approved">Geçerli sürüm onaylandı</string>
+</resources>

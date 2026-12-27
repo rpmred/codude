@@ -87,10 +87,25 @@ class MemoryRuntime(context: Context) {
     @Synchronized fun file(): EncryptedMemoryFile =
         file ?: EncryptedMemoryFile(app.filesDir, PlainData.codec(KEY_ALIAS), System::currentTimeMillis).also { file = it }
 
+    private val tidyPrefs = app.getSharedPreferences("memory-history", 0)
+    val tidyEnabled get() = tidyPrefs.getBoolean("enabled", false)
+
+    @Synchronized fun enableTidy(value: Boolean) {
+        tidyPrefs.edit().putBoolean("enabled", value).apply()
+        store?.let { configureHistory(it) }
+    }
+
+    private fun configureHistory(target: MemoryStore) {
+        target.historyEnabled = tidyEnabled
+        if (target.historyEnabled) scope.launch(Dispatchers.IO) {
+            try { target.tidy() } catch (e: Exception) { MikaLog.w("Memory", "tidy failed", e) }
+        }
+    }
+
     @Synchronized fun store(): MemoryStore =
         store ?: MemoryStore(
             file(), System::currentTimeMillis, { UUID.randomUUID().toString() },
-        ).also { store = it }
+        ).also { store = it; configureHistory(it) }
 
     @Synchronized fun skills(): PersonalSkillFiles =
         skills ?: PersonalSkillFiles(app.filesDir).also { skills = it }

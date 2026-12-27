@@ -29,6 +29,7 @@ sqliteJdbc = "3.47.1.0"
 webrtc = "150.7871.10"
 
 [libraries]
+gson = { module = "com.google.code.gson:gson", version = "2.11.0" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
 otel-proto = { module = "io.opentelemetry.proto:opentelemetry-proto", version.ref = "otelProto" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

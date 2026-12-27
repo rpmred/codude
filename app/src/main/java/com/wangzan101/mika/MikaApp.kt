@@ -47,7 +47,8 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.proactiveTarget
 import com.wangzan101.mika.settings.proactiveTargeted
-import com.wangzan101.mika.task.FileChildRunStore
+import com.wangzan101.mika.core.agents.AgentLedger
+import com.wangzan101.mika.miniapp.AndroidSqlDb
 import com.wangzan101.mika.task.FileOutboxStore
 import com.wangzan101.mika.task.FileRunStateStore
 import com.wangzan101.mika.task.LocalChannel
@@ -171,7 +172,16 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             history, callPort, remoteCompanion,
             com.wangzan101.mika.settings.RelayOAuthStore(settingsDir, com.wangzan101.mika.settings.KeystoreKeyCipher("mika-remote-oauth")))
     }
-    val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
+    val childRuns by lazy {
+        AgentLedger(AndroidSqlDb(filesDir.resolve("agents.db"), false), filesDir.resolve("children-v3.json"))
+    }
+    val workflows by lazy { com.wangzan101.mika.coord.WorkflowRunner(this) }
+    val helpers by lazy { com.wangzan101.mika.coord.Helpers(this) }
+    val teams by lazy { com.wangzan101.mika.coord.TeamCoordinator(this) }
+    val alternatives by lazy { com.wangzan101.mika.coord.Alternatives(this) }
+    val remotePhone by lazy { com.wangzan101.mika.swarm.RemotePhone(this) }
+    val swarms by lazy { com.wangzan101.mika.swarm.SwarmHub(this) }
+    val agentSlots get() = swarms.slots
     /** 询问 / 自主(默认自主);手机操作「做事时」里的「自主模式」经 [approvalControl] 改。 */
     val approvals: com.wangzan101.mika.settings.ApprovalStore by lazy { com.wangzan101.mika.settings.ApprovalStore(java.io.File(filesDir, "approvals.json")) }
     /** 全局的询问 / 自主和各任务自己的那一份。 */
@@ -543,6 +553,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         for (m in Migrations.at(Migrations.Stage.Startup)) t.step(m.name) { runCatching { m.run!!(this) } }
         // 清上次进程留下的东西、一次性整理:后台各自跑,一件失败不影响别的(清单见 StartupChores)
         runStartupChores(scope, startupChores())
+        scope.launch(Dispatchers.IO) { remotePhone.restore() }
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }

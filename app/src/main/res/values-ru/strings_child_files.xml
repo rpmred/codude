@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">Наследовать файлы, кроме параллельных задач</string>
+    <string name="files_shared">Все подзадачи меняют оригинал</string>
+    <string name="files_separate">Проверять копию каждой подзадачи перед слиянием</string>
+</resources>

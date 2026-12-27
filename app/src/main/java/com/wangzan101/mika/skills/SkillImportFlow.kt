@@ -54,7 +54,10 @@ class SkillImportFlow(
 
     fun loadFolder(name: String, files: Map<String, ByteArray>): Loaded {
         val fetched = fetch.fromFolder(name, files, clock())
-        return Loaded(fetched.origin, SkillDiscovery.discover(fetched.tree, fetched.focus))
+        val rules = SkillDiscovery.projectRules(fetched.tree)
+        val paths = rules.map { it.path }.toSet()
+        val skills = SkillDiscovery.discover(fetched.tree, fetched.focus).filterNot { it.path in paths }
+        return Loaded(fetched.origin, skills + rules)
     }
 
     /** 加入并直接试用;返回存下的名字(重名的已改名,同一来源同一路径的算更新)。 */

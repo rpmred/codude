@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">مهام Python</string>
+    <string name="flow_description">شغّل نصوصًا موثوقة دون شبكة في Linux. عند الاستئناف يعاد تشغيل النص وتستخدم نتائج الوكيل المحفوظة.</string>
+    <string name="flow_grant">السماح باستدعاء وكيل النص</string>
+    <string name="flow_resume">استئناف الخطوات المحفوظة</string>
+    <string name="flow_approve">الموافقة وبدء تشغيل جديد</string>
+</resources>

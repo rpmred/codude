@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Python 工作流程</string>
+    <string name="flow_description">在 Linux 中離線執行可信指令碼。恢復時重新執行指令碼並重用已儲存的代理結果。</string>
+    <string name="flow_grant">允許呼叫文字代理</string>
+    <string name="flow_resume">從已儲存步驟恢復</string>
+    <string name="flow_approve">核准並重新開始</string>
+</resources>

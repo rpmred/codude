@@ -1,6 +1,8 @@
 package com.wangzan101.mika.frontdesk
 
 import com.wangzan101.mika.chat.ConversationStore
+import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.core.agents.AgentLedger
 import com.wangzan101.mika.chat.ui.deskActionSteps
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.agent.Conversation
@@ -93,6 +95,7 @@ class AppDeskTaskPort(
     private val closing: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
     private val closingTimeoutMs: Long = DESK_CLOSING_TIMEOUT_MS,
     private val appLabel: (String) -> String = { it },
+    private val agents: (() -> AgentLedger)? = null,
 ) : DeskTaskPort {
     /** [adopted]:不是这里派的,是重开会话时接回的;它在不在服务里只看服务那份,不当成刚派出的占位。 */
     private class Followed(val state: MutableStateFlow<TaskState>, val queuedAt: Int?, val adopted: Boolean = false) {
@@ -106,6 +109,12 @@ class AppDeskTaskPort(
 
     private val followed = HashMap<String, Followed>()
     private val labels = ToolLabels()
+    private fun ledger(): AgentLedger? = try {
+        agents?.invoke()
+    } catch (e: Exception) {
+        MikaLog.w("AppDeskTaskPort", "Cannot open agent history", e)
+        null
+    }
 
     /** 派单时的名字记成子会话的标题(模型标记,用户改名照样优先);重开对话时 [DeskRegistry] 按它接回。 */
     override fun named(taskId: String, title: String) {
@@ -249,7 +258,8 @@ class AppDeskTaskPort(
     override fun cancel(taskId: String): Boolean {
         val run = live(taskId) ?: return false
         if (run.state.value is TaskState.Terminal) return false
-        run.cancel()
+        val owner = conversations.deskParent(taskId)
+        if (owner == null || ledger()?.controls?.stop(owner, run.key) != true) run.cancel()
         return true
     }
 
@@ -273,10 +283,21 @@ class AppDeskTaskPort(
             }
             entry.runKey = run.key
             entry.seen = true
-            run.state.transformWhile { emit(it); it !is TaskState.Terminal }.collect {
-                // 先记下这一轮的编号再发终态:前台收到终态就来要交代
-                if (it is TaskState.Terminal) entry.runId = run.runId
-                entry.state.value = it
+            val owner = conversations.deskParent(child)
+            val ledger = if (owner == null) null else ledger()
+            if (owner != null) ledger?.controls?.attach(owner, run.key, run::cancel)
+            try {
+                run.state.transformWhile { emit(it); it !is TaskState.Terminal }.collect {
+                    if (it is TaskState.Terminal) entry.runId = run.runId
+                    entry.state.value = it
+                    if (owner != null) try {
+                        ledger?.observeDesk(owner, run.key, child, it)
+                    } catch (e: Exception) {
+                        MikaLog.w("AppDeskTaskPort", "Agent history write failed", e)
+                    }
+                }
+            } finally {
+                ledger?.controls?.detach(run.key)
             }
         }
     }

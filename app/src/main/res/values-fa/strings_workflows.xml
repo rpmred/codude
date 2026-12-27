@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">گردش کار Python</string>
+    <string name="flow_description">اسکریپت‌های معتبر را در لینوکس آفلاین اجرا کنید. در ادامه اسکریپت دوباره اجرا و از نتایج ذخیره‌شده عامل استفاده می‌شود.</string>
+    <string name="flow_grant">اجازه فراخوانی عامل متنی</string>
+    <string name="flow_resume">ادامه مراحل ذخیره‌شده</string>
+    <string name="flow_approve">تأیید و شروع اجرای جدید</string>
+</resources>

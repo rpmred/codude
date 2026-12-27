@@ -1,0 +1,5 @@
+<resources>
+    <string name="files_auto">单个子任务沿用原文件，并行时分开</string>
+    <string name="files_shared">所有子任务直接修改原工作区</string>
+    <string name="files_separate">每个子任务使用副本，检查后再合并</string>
+</resources>

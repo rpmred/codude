@@ -1,0 +1,7 @@
+<resources>
+    <string name="flow_title">Quy trình Python</string>
+    <string name="flow_description">Chạy tập lệnh đáng tin cậy ngoại tuyến trong Linux. Khi tiếp tục, tập lệnh chạy lại và dùng kết quả tác nhân đã lưu.</string>
+    <string name="flow_grant">Cho phép gọi tác nhân văn bản</string>
+    <string name="flow_resume">Tiếp tục các bước đã lưu</string>
+    <string name="flow_approve">Phê duyệt và chạy mới</string>
+</resources>

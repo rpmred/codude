@@ -1,0 +1,11 @@
+<resources>
+    <string name="arms_title">Seçenekleri karşılaştır</string>
+    <string name="arms_intro">Her aracı ayrı bir kopyada çalışır ve belirteç kullanır. Çıkmak görevi durdurur. Birleştirmeden önce değişiklikleri inceleyin.</string>
+    <string name="arms_conflicts">Çakışan dosyalar</string>
+    <string name="arms_safe">Çakışma yoksa birleştir</string>
+    <string name="arms_keep">İki sürümü de tut</string>
+    <string name="arms_overwrite">Değişen dosyaların üzerine yaz</string>
+    <string name="arms_empty">4 MiB veya daha küçük alan yok</string>
+    <string name="arms_goal">Her aracının görevi</string>
+    <string name="arms_count">Kopyalar</string>
+</resources>

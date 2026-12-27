@@ -34,7 +34,7 @@ internal val ToolContext.interfaces: Interfaces get() = this[INTERFACES] ?: erro
 internal val ToolDispatcher.interfaces: Interfaces get() = ctx.interfaces
 
 /** 每块屏的读屏状态,按能力的 id。 */
-internal val ToolContext.sessions: Map<String, ScreenSession> get() = interfaces.sessions
+internal val ToolContext.sessions: Map<String, ScreenSession> get() = this[INTERFACES]?.sessions.orEmpty()
 
 /** 最近操作的是哪块屏。 */
 internal val ToolContext.focus: SurfaceFocus get() = interfaces.focus
