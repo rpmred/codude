@@ -79,11 +79,11 @@ class SwarmSessionTest {
             val worker = object : ChatModel by FakeModel() {
                 override suspend fun complete(system: String, messages: List<com.wangzan101.mika.core.model.Message>, tools: List<ToolSpec>): ModelReply {
                     if (asked++ > 0) kotlinx.coroutines.awaitCancellation()
-                    return ModelReply(listOf(Part.ToolCall("a", "unknown_tool", "{}")), StopReason.ToolUse, Usage(9000, 1000))
+                    return ModelReply(listOf(Part.ToolCall("a", "web_read_page", "{}")), StopReason.ToolUse, Usage(9000, 1000))
                 }
             }
             val runner = ChildAgentRunner({ child ->
-                AgentLoop(worker, toolDispatcher(FakeScreen(), runSpec = child), "base", confirmations = null)
+                AgentLoop(worker, toolDispatcher(FakeScreen(), web = com.wangzan101.mika.core.cap.web.FakeWebPort(), runSpec = child), "base", confirmations = null)
             }, ledger)
             val session = AgentSession(parent, RunInbox(), runner, this, ledger, AgentSlots(1), emptySet())
                 .withSwarm(board, Limits(), background = false).swarm!!

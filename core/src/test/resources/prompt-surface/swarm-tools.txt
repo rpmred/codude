@@ -1,5 +1,5 @@
 ## manage_swarm
-List or manage workers for this task. Names cannot be reused after stop. Use verifier for evidence checks, monitor to find blocked work and narrator for summaries. Choose only listed models. If a member is stuck or over quota, ask the owner before proceeding.
+List or manage workers for this task. Names cannot be reused after stop. Use verifier for evidence checks, monitor to find blocked work and narrator for summaries. Choose only listed models. A member in state error can be retried: mention it in post_message or give it another model. If a member is stuck or over quota, ask the owner before proceeding.
 {"type":"object","properties":{"action":{"type":"string","description":"Operation","enum":["list","add","stop","model"]},"name":{"type":"string","description":"Unique member name. Start with a lowercase ASCII letter."},"brief":{"type":"string","description":"Bounded task for one member."},"role":{"type":"string","description":"Member role","enum":["worker","verifier","monitor","narrator"]},"channels":{"type":"string","description":"Comma-separated channel names."},"model":{"type":"string","description":"A configured model from list."},"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":["action"],"additionalProperties":false}
 
 ## post_message
