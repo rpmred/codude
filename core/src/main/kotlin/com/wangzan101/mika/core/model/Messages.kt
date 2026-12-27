@@ -38,9 +38,15 @@ sealed interface Part {
 @Serializable
 enum class Role { System, User, Assistant, Tool }
 
-/** 消息是谁写的:[User] 是用户亲口说的(任务原话、任务中途补充的话与照片),[Mika] 是 Mika 生成的(附注、上下文、工具往返)。 */
+/** 消息是谁写的:[User] 是用户亲口说的(任务原话、任务中途补充的话与照片),[Mika] 是 Mika 生成的(附注、上下文、工具往返)。
+ * [Agent] 是派活的 Mika 代理中途补充的要求:不是用户的话,不能当作用户的授权,但和用户的话一样要照做、压缩时要留着。 */
 @Serializable
-enum class Author { User, Mika }
+enum class Author {
+    User, Mika, Agent;
+
+    /** 压缩时一条也不能丢的:用户的话,和派活的代理给的要求。 */
+    val directs: Boolean get() = this != Mika
+}
 
 /**
  * [author] 必须写明(没有默认值):新加的地方要是放进了用户的话或照片,不会被当成 Mika 的附注裁掉。

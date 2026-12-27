@@ -116,7 +116,9 @@ class AgentSessionTest {
                 assertFalse(words, holding(words).contains("<untrusted"))
                 assertFalse(words, holding(words).contains("<context kind=\"notice\""))
             }
-            assertTrue(holding("also note the date").contains("not typed by the user"))
+            assertEquals(Author.Agent, requests.last().single { it.parts.toString().contains("also note the date") }.author)
+            assertTrue(holding("read the page").contains("look for details"))
+            assertEquals("read the page", session.children().single().goal)
         }
     }
 

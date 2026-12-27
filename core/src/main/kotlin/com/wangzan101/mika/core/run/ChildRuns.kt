@@ -62,19 +62,20 @@ class ChildAgentRunner(
 
     override suspend fun spawn(spec: RunSpec, format: String?) = runWithInbox(spec, format, RunInbox())
 
-    internal suspend fun runWithInbox(spec: RunSpec, format: String?, inbox: RunInbox): ChildResult {
+    /** [label]:记录和界面上说明这个子任务在干什么的那一句;任务原文里另加了角色等要求时单独给。 */
+    internal suspend fun runWithInbox(spec: RunSpec, format: String?, inbox: RunInbox, label: String = spec.goal): ChildResult {
         val resources = ResourceScope()
         try {
-            return runChild(spec, format, resources, inbox)
+            return runChild(spec, format, resources, inbox, label)
         } finally {
             resources.close()
         }
     }
 
-    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope, inbox: RunInbox): ChildResult {
+    private suspend fun runChild(spec: RunSpec, format: String?, resources: ResourceScope, inbox: RunInbox, label: String): ChildResult {
         require(spec.parent != null && spec.provenance.origin == com.wangzan101.mika.core.run.RunOrigin.Child)
         val parent = spec.parent
-        val running = ChildRecord(spec.id.value, parent.value, ChildPhase.Running, atMs = clock(), goal = spec.goal.takeWhole(200))
+        val running = ChildRecord(spec.id.value, parent.value, ChildPhase.Running, atMs = clock(), goal = label.takeWhole(200))
         synchronized(active) {
             check(spec.id !in active) { "duplicate child id" }
             active[spec.id] = Active(parent, inbox)

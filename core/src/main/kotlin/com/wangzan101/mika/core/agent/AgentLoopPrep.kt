@@ -184,7 +184,7 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updat
         // 代理消息不能进用户原话、屏幕附件或授权记录。派活的代理给的要求要照做,压缩时也要留着;别的代理交来的只是材料。
         if (update.fromAgent) {
             history += if (update.assignment)
-                Message(Role.User, listOf(Part.Text(Feedback.format("agent_update", "text" to update.text))), Author.User)
+                Message(Role.User, listOf(Part.Text(Feedback.format("agent_update", "text" to update.text))), Author.Agent)
             else ctx.notice("agent", Untrusted.wrap(update.text))
             return@forEach
         }

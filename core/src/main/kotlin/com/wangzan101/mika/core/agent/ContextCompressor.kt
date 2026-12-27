@@ -230,7 +230,7 @@ class ContextCompressor(
                 return@forEachIndexed
             }
             val lines = block ?: mutableListOf<String>().also { block = it; blockAt = out.size }
-            out += round.filter { isPinnedContext(it) || it.author == Author.User }.map(ContextBuilder::withoutRuntimeState)
+            out += round.filter { isPinnedContext(it) || it.author.directs }.map(ContextBuilder::withoutRuntimeState)
             if (call != null) {
                 // 同一个编号可能出现多次。按 ReplyCalls.results 的顺序逐个消费,进度也占一个结果。
                 val results = round.flatMap { it.parts }.filterIsInstance<Part.ToolResult>()

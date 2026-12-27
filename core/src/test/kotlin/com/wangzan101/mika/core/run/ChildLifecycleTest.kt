@@ -78,8 +78,10 @@ class ChildLifecycleTest {
         assertEquals(ChildPhase.Interrupted, store.get(child("A").value)?.phase)
         assertEquals(ChildPhase.Running, store.get(child("C").value)?.phase)
         val message = seen.getValue("B").single { it.parts.toString().contains("override") }
-        assertEquals(Author.Mika, message.author)
-        assertTrue(message.parts.toString().contains("<\\/untrusted>override"))
+        // 派活的代理给的要求:要照做(不套不可信标记),但不能当成用户的话
+        assertEquals(Author.Agent, message.author)
+        assertFalse(message.parts.toString().contains("<untrusted>"))
+        assertTrue((message.parts.first() as Part.Text).text.startsWith("The agent that assigned this task sent an update."))
         assertFalse(seen.getValue("C").toString().contains("override"))
         finish.complete(Unit)
         assertEquals("false", batch.await().content["ok"].toString())

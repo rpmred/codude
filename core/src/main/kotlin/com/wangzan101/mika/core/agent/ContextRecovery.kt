@@ -1,17 +1,16 @@
 package com.wangzan101.mika.core.agent
 
-import com.wangzan101.mika.core.model.Author
 import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.Role
 
 /**
- * 压缩后的确定性兜底:用户原话(含插话)与固定知识/技能规则一条也不能消失。
+ * 压缩后的确定性兜底:用户原话(含插话)、派活的代理补充的要求与固定知识/技能规则一条也不能消失。
  * 比对时不看运行时状态(折叠会把它去掉,同一条消息仍算在);真的不见了的放回它在完整历史里的位置,不接到末尾。
  */
 internal object ContextRecovery {
     fun ensure(full: List<Message>, compressed: List<Message>): List<Message> {
-        val userCounts = compressed.filter { it.author == Author.User }.groupingBy(::userKey).eachCount().toMutableMap()
+        val userCounts = compressed.filter { it.author.directs }.groupingBy(::userKey).eachCount().toMutableMap()
         val ruleCounts = compressed.mapNotNull(::ruleKey).groupingBy { it }.eachCount().toMutableMap()
         fun <K> MutableMap<K, Int>.take(key: K): Boolean {
             val left = this[key] ?: 0
@@ -20,7 +19,7 @@ internal object ContextRecovery {
         }
         val missing = full.indices.filter { i ->
             val m = full[i]
-            if (m.author == Author.User) !userCounts.take(userKey(m)) else ruleKey(m)?.let { !ruleCounts.take(it) } ?: false
+            if (m.author.directs) !userCounts.take(userKey(m)) else ruleKey(m)?.let { !ruleCounts.take(it) } ?: false
         }
         if (missing.isEmpty()) return compressed
         val origins = origins(full, compressed)

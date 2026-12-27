@@ -41,6 +41,17 @@ class ContextRecoveryTest {
         }
     }
 
+    @Test fun updateFromTheAssigningAgentSurvivesCompactionWithoutBecomingTheUsersWords() {
+        val update = Message(Role.User, listOf(Part.Text("also note the date"), Part.Text(state)), Author.Agent)
+        val full = listOf(task) + (1..3).flatMap(::round) + update + (4..20).flatMap(::round)
+        val compressed = ContextCompressor(TOOLS).compress(full, contextTokens = 1000).messages
+        assertTrue(compressed.any { ContextCompressor.HEADER in it.toString() })
+        assertEquals(compressed, ContextRecovery.ensure(full, compressed))
+        assertEquals(Author.Agent, compressed.single { "also note the date" in it.toString() }.author)
+        val without = compressed.filterNot { it.author == Author.Agent }
+        assertEquals(1, ContextRecovery.ensure(full, without).count { it.author == Author.Agent })
+    }
+
     @Test fun genuinelyMissingMessageGoesBackToItsPosition() {
         val steer = Message(Role.User, listOf(Part.Text("<user_interjection>\n换个城市"), Part.Text(state)), Author.User)
         val summary = Message(Role.User, listOf(Part.Text(ContextBuilder.envelope(ContextKind.Notice, "之前的步骤", ContextCompressor.HEADER))), Author.Mika)

@@ -107,15 +107,16 @@ class AgentSession(
         scope.ensureActive()
         val id = UUID.randomUUID().toString()
         val allowed = setOf("web", "sandbox", "miniapp")
-        val spec = RunSpec(RunId(id), goal, parent.threadId, parent = parent.id,
+        // The role belongs in the assignment itself. Sent separately, models tend to set it aside as someone else's words.
+        val guidance = listOf(profile.role.takeIf { it.isNotBlank() }?.let { "Your role: $it" }.orEmpty(), profile.instructions,
+            if (format == "json") "Return a single JSON value." else "").filter { it.isNotBlank() }
+        val assignment = if (guidance.isEmpty()) goal else "$goal\n\n${guidance.joinToString("\n")}"
+        val spec = RunSpec(RunId(id), assignment, parent.threadId, parent = parent.id,
             provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended, ownerParent = parent.provenance.ownerTask),
             capabilities = parent.capabilities?.intersect(allowed) ?: allowed, parallelChild = true, stepBudget = 15,
             miniappScope = parent.miniappScope, miniappFeed = parent.miniappFeed)
         val record = ChildRecord(id, owner, ChildPhase.Queued, atMs = clock(), goal = goal.takeWhole(200))
         val child = RunInbox()
-        val guidance = listOf(profile.role, profile.instructions,
-            if (format == "json") "Return a single JSON value." else "").filter { it.isNotBlank() }
-        if (guidance.isNotEmpty()) child.agentMessage("brief-$id", guidance.joinToString("\n"), assignment = true)
         ledger.register(record, profile)
         inbox.expectAgent(id)
         val worker = Worker(child)
@@ -129,7 +130,7 @@ class AgentSession(
                 yield()
                 slots.working {
                     if (child.wasCancelled) throw CancellationException("stopped before start")
-                    runner.runWithInbox(spec, format, child)
+                    runner.runWithInbox(spec, format, child, label = goal)
                 }
                 deliver()
             } catch (e: CancellationException) {
