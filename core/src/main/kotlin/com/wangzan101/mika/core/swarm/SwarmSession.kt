@@ -4,6 +4,7 @@ import com.wangzan101.mika.core.agents.AgentControls
 import com.wangzan101.mika.core.agents.AgentSlots
 import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.run.*
+import com.wangzan101.mika.core.screen.observation.Untrusted
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.UUID
@@ -30,7 +31,7 @@ class SwarmSession internal constructor(
     val id = parent.id.value
     val title = parent.goal.takeWhole(200)
     private val actor = "lead"
-    private val scheduler = SwarmScheduler(id, store, scope, slots, ::refresh, ::turn)
+    private val scheduler = SwarmScheduler(id, store, scope, slots, ::refresh) { member, messages -> turn(member, messages, this) }
     private val current = MutableStateFlow(BoardState(emptyList(), defaults, 0, 0))
     val state = current.asStateFlow()
     private var waiting: String? = null
@@ -128,7 +129,7 @@ class SwarmSession internal constructor(
         return log
     }
 
-    private suspend fun turn(member: Member, messages: List<String>): WorkerTurn {
+    private suspend fun turn(member: Member, messages: List<Message>, meter: TurnMeter): WorkerTurn {
         val spec = member.spec
         val role = when (spec.role) {
             MemberRole.worker -> "Do your assignment."
@@ -149,19 +150,18 @@ class SwarmSession internal constructor(
             provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended, ownerParent = true),
             capabilities = parent.capabilities?.intersect(allowed) ?: allowed, stepBudget = 15,
             readOnly = spec.role != MemberRole.worker)
-        var input = 0L
-        var output = 0L
-        var applied = ""
         var missingUsage = false
         val mailbox = RunInbox()
         mailbox.onUsage = { model, usage ->
-            applied = model
-            if (usage == null) missingUsage = true else {
-                input += usage.inputTokens
-                output += usage.outputTokens
-            }
+            if (usage == null) missingUsage = true
+            meter.add(model, usage?.inputTokens?.toLong() ?: 0, usage?.outputTokens?.toLong() ?: 0)
         }
-        if (messages.isNotEmpty()) mailbox.agentMessage("board", messages.joinToString("\n"))
+        // Only the lead directs this member, and only in posts that address it. Everything else on the board is evidence.
+        val everyone = store.members(id)
+        val (directions, evidence) = messages.partition { it.post.author == actor && spec.name in it.post.targets(everyone) }
+        if (evidence.isNotEmpty()) mailbox.agentMessage("board",
+            evidence.joinToString("\n") { Untrusted.wrap(it.post.body, it.post.author) })
+        if (directions.isNotEmpty()) mailbox.agentMessage("lead", directions.joinToString("\n") { it.post.body }, assignment = true)
         controls.attach(id, child.id.value) { mailbox.cancel() }
         val answer = try {
             runner.runWithInbox(child, null, mailbox)
@@ -176,6 +176,6 @@ class SwarmSession internal constructor(
             else -> PostKind.fyi
         }
         val warning = if (missingUsage) "Model did not report token usage. Worker paused.\n" else ""
-        return WorkerTurn(warning + answer.text.takeWhole(15000), applied, input, output, kind)
+        return WorkerTurn(warning + answer.text.takeWhole(15000), meter.model, meter.input, meter.output, kind)
     }
 }

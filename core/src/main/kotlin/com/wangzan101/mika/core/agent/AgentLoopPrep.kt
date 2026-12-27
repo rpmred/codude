@@ -109,11 +109,8 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
         skillsIndex = index,
         taskImages = opening.screen?.images.orEmpty(), screens = opening.screen?.details.orEmpty(),
     )
-    val history = start.messages.map { message ->
-        if (provenance.origin == RunOrigin.Child && message.author == Author.User)
-            ctx.notice("agent_assignment", Untrusted.wrap(opening.task))
-        else message
-    }.toMutableList()
+    // 子任务的原文照样是一条普通消息:套上 <context> 或 <untrusted>,系统提示词就要求模型别照做。它从哪来由 task_source 说明。
+    val history = start.messages.toMutableList()
     openingMark("context")
     // 带了「从通知里得来的」那一段:记一笔(只记长度)。给了就算,不看最后放没放得下
     observed?.let { emit(RunEvent.State(now(), ObservedContext.RUN_STATE, it.length.toString())) }
@@ -123,11 +120,12 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
     return LoopHistory(history, labels)
 }
 
-/** 任务不是用户在对话里当场说的:电脑经 MCP 派来、自动化或定时触发的,说明一句;其余(对话里、聊天渠道里用户发的、子任务)不带。 */
+/** 任务不是用户在对话里当场说的:电脑经 MCP 派来、自动化或定时触发、别的 Mika 代理派下来的,说明一句;其余(对话里、聊天渠道里用户发的)不带。 */
 internal fun taskSourceNote(origin: RunOrigin): String? = when (origin) {
     RunOrigin.Mcp -> Feedback["task_source.mcp"]
     RunOrigin.Trigger -> Feedback["task_source.trigger"]
-    RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Child -> null
+    RunOrigin.Child -> Feedback["task_source.agent"]
+    RunOrigin.Ui, RunOrigin.Channel -> null
 }
 
 /** 前台 App/站点的参考资料补进历史(确定性,不靠关键词猜);技能开局已全部列出,这里不再补。有屏图的 App 再随 APP.md 接一段页面结构。 */
@@ -183,9 +181,11 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, inbox
 
 internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updates: List<RunInbox.UserSteer>): Boolean {
     updates.forEach { update ->
-        // 代理消息不能进用户原话、屏幕附件或授权记录。
+        // 代理消息不能进用户原话、屏幕附件或授权记录。派活的代理给的要求要照做,压缩时也要留着;别的代理交来的只是材料。
         if (update.fromAgent) {
-            history += ctx.notice("agent", Untrusted.wrap(update.text))
+            history += if (update.assignment)
+                Message(Role.User, listOf(Part.Text(Feedback.format("agent_update", "text" to update.text))), Author.User)
+            else ctx.notice("agent", Untrusted.wrap(update.text))
             return@forEach
         }
         val shown = screens?.render(update.text)

@@ -252,3 +252,20 @@ func TestAtomicCommitRetryAndStop(t *testing.T) {
 		t.Fatal("cancelled worker saved a new turn")
 	}
 }
+
+func TestFinishedTurnIsSavedWhenTheBoardIsBusy(t *testing.T) {
+	db := database(t)
+	s := httptest.NewTLSServer(service{db})
+	defer s.Close()
+	createTest(t, s)
+	call(t, s, "owner-key", request{Op: "add", Actor: "lead", Members: []spec{{Name: "worker", Node: "home", Brief: "read", Role: "worker"}}}, 200)
+	call(t, s, "owner-key", request{Op: "acquire", Actor: "worker"}, 200)
+	for i := range 60 {
+		call(t, s, "owner-key", request{Op: "post", Actor: "lead", Kind: "fyi", Body: "note", RequestID: fmt.Sprint(i)}, 200)
+	}
+	call(t, s, "owner-key", request{Op: "post", Actor: "lead", Kind: "fyi", Body: "note", RequestID: "over"}, 409)
+	call(t, s, "owner-key", request{Op: "save", Actor: "worker", Epoch: 1, Turn: 1, Kind: "fyi", Body: "answer", RequestID: "r", Input: 2, Output: 4}, 200)
+	if latest := call(t, s, "owner-key", request{Op: "latest", Actor: "worker"}, 200); latest["body"] != "answer" {
+		t.Fatal(latest)
+	}
+}

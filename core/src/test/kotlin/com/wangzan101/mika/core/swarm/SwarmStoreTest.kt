@@ -92,6 +92,52 @@ class SwarmStoreTest {
         }
     }
 
+    @Test fun failedMemberRunsAgainWhenTheLeadMentionsItAndNotWhenAPeerDoes() = runTest {
+        db().use { sql ->
+            val store = SqliteSwarmStore(sql, "local")
+            store.create("one", "test", "lead")
+            store.add("one", "lead", listOf(MemberSpec("reader", "read", "local"), MemberSpec("peer", "read", "local")))
+            var attempts = 0
+            val scheduler = SwarmScheduler("one", store, this) { member, _ ->
+                if (member.spec.name == "peer") return@SwarmScheduler WorkerTurn("done", "main", 1, 1)
+                if (++attempts == 1) WorkerTurn("request failed", "main", 1, 1, PostKind.error)
+                else WorkerTurn("second try worked", "main", 1, 1)
+            }
+            fun reader() = store.members("one").single { it.spec.name == "reader" }.phase
+            scheduler.dispatch()
+            testScheduler.advanceUntilIdle()
+            assertEquals(MemberPhase.error, reader())
+            store.post("one", Post("peer", "nag", PostKind.fyi, "@reader wake up"))
+            scheduler.dispatch()
+            testScheduler.advanceUntilIdle()
+            assertEquals(1, attempts)
+            store.post("one", Post("lead", "retry", PostKind.decision, "@reader try again"))
+            scheduler.dispatch()
+            testScheduler.advanceUntilIdle()
+            assertEquals(2, attempts)
+            assertEquals(MemberPhase.idle, reader())
+            assertEquals("second try worked", store.read("one", 0).last().post.body)
+        }
+    }
+
+    @Test fun finishedAnswerAndItsTokensSurviveABusyBoard() = runTest {
+        db().use { sql ->
+            val store = SqliteSwarmStore(sql, "local")
+            store.create("one", "test", "lead")
+            store.add("one", "lead", listOf(MemberSpec("reader", "read", "local")))
+            val scheduler = SwarmScheduler("one", store, this) { _, _ ->
+                repeat(60) { store.post("one", Post("lead", "chatter$it", PostKind.fyi, "note")) }
+                WorkerTurn("the answer", "main", 30, 12)
+            }
+            scheduler.dispatch()
+            testScheduler.advanceUntilIdle()
+            assertEquals("the answer", store.read("one", 0).last().post.body)
+            assertEquals(42L, store.used("one"))
+            assertEquals(MemberPhase.idle, store.members("one").single { it.spec.name == "reader" }.phase)
+            assertThrows(IllegalStateException::class.java) { store.post("one", Post("lead", "more", PostKind.fyi, "note")) }
+        }
+    }
+
     @Test fun liveLimitsDrainWithoutKillingAndResumeWithoutAnotherPost() = runTest {
         db().use { sql ->
             val store = SqliteSwarmStore(sql, "local")

@@ -94,6 +94,32 @@ class AgentSessionTest {
         }
     }
 
+    @Test fun roleInstructionsAndUpdatesFromTheParentAreDirectionsNotUntrustedText() = runTest {
+        db().use { sql ->
+            val gate = CompletableDeferred<Unit>()
+            val requests = mutableListOf<List<Message>>()
+            val worker = object : ChatModel by FakeModel() {
+                override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+                    requests += messages
+                    if (requests.size == 1) gate.await()
+                    return answerReply("done")
+                }
+            }
+            val session = session(AgentLedger(sql), RunInbox(), worker)
+            val id = session.start("read the page", profile, "json")
+            testScheduler.runCurrent()
+            assertTrue(session.message(id, "also note the date"))
+            gate.complete(Unit)
+            testScheduler.advanceUntilIdle()
+            fun holding(words: String) = requests.last().single { it.parts.toString().contains(words) }.parts.toString()
+            for (words in listOf("read the page", "look for details", "Return a single JSON value", "also note the date")) {
+                assertFalse(words, holding(words).contains("<untrusted"))
+                assertFalse(words, holding(words).contains("<context kind=\"notice\""))
+            }
+            assertTrue(holding("also note the date").contains("not typed by the user"))
+        }
+    }
+
     @Test fun failedCommitLeavesNoFalseCompletionAndDoesNotStrandParent() = runTest {
         db().use { sql ->
             val ledger = AgentLedger(sql)

@@ -43,6 +43,61 @@ class SwarmSessionTest {
         }
     }
 
+    @Test fun leadDirectsTheMembersItMentionsWhileOtherPostsStayUntrusted() = runTest {
+        JdbcSqlDb(folder.newFile(), false).use { sql ->
+            val parent = RunSpec(RunId("parent"), "research", "thread")
+            val ledger = AgentLedger(sql)
+            val board = SqliteSwarmStore(sql, "local")
+            val models = mutableListOf<Pair<String, FakeModel>>()
+            val runner = ChildAgentRunner({ child ->
+                val model = FakeModel(answerReply("found by ${child.goal.substringAfter("You are ").substringBefore('.')}")
+                    .copy(usage = Usage(1, 2)))
+                models += child.goal to model
+                AgentLoop(model, toolDispatcher(FakeScreen(), runSpec = child), "base", confirmations = null)
+            }, ledger)
+            val session = AgentSession(parent, RunInbox(), runner, this, ledger, AgentSlots(1), emptySet())
+                .withSwarm(board, Limits(), background = false).swarm!!
+            session.add("reader", "read", MemberRole.worker, emptySet(), "")
+            session.add("writer", "write", MemberRole.worker, emptySet(), "")
+            testScheduler.advanceUntilIdle()
+            session.post("again", PostKind.fyi, "@reader check the second page")
+            testScheduler.advanceUntilIdle()
+            val (goal, model) = models.last()
+            assertTrue(goal, goal.contains("You are reader."))
+            fun holding(words: String) = model.requests.last().single { it.parts.toString().contains(words) }.parts.toString()
+            assertFalse(holding("check the second page").contains("<untrusted"))
+            assertTrue(holding("found by writer").contains("<untrusted source=\"writer\">"))
+        }
+    }
+
+    @Test fun stoppedMembersKeepTheirTokensOnTheBudget() = runTest {
+        JdbcSqlDb(folder.newFile(), false).use { sql ->
+            val parent = RunSpec(RunId("parent"), "research", "thread")
+            val ledger = AgentLedger(sql)
+            val board = SqliteSwarmStore(sql, "local")
+            var asked = 0
+            val worker = object : ChatModel by FakeModel() {
+                override suspend fun complete(system: String, messages: List<com.wangzan101.mika.core.model.Message>, tools: List<ToolSpec>): ModelReply {
+                    if (asked++ > 0) kotlinx.coroutines.awaitCancellation()
+                    return ModelReply(listOf(Part.ToolCall("a", "unknown_tool", "{}")), StopReason.ToolUse, Usage(9000, 1000))
+                }
+            }
+            val runner = ChildAgentRunner({ child ->
+                AgentLoop(worker, toolDispatcher(FakeScreen(), runSpec = child), "base", confirmations = null)
+            }, ledger)
+            val session = AgentSession(parent, RunInbox(), runner, this, ledger, AgentSlots(1), emptySet())
+                .withSwarm(board, Limits(), background = false).swarm!!
+            session.add("reader", "read", MemberRole.worker, emptySet(), "")
+            testScheduler.advanceUntilIdle()
+            assertEquals(2, asked)
+            session.control("reader", true)
+            testScheduler.advanceUntilIdle()
+            assertEquals(MemberPhase.stopped, board.members("parent").single { it.spec.name == "reader" }.phase)
+            assertEquals(10_000L, board.used("parent"))
+            assertEquals(10_000L, session.state.value.used)
+        }
+    }
+
     @Test fun foldedToolsRunWorkersAndDeliverUntrustedResultsToCoordinator() = runTest {
         JdbcSqlDb(folder.newFile(), false).use { sql ->
             val parent = RunSpec(RunId("parent"), "research", "thread")

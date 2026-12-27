@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.first
 
 /** 运行中的输入唯一入口;用户原话无限排队且逐字保留,停止信号直接送达。 */
 class RunInbox {
-    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false, val fromAgent: Boolean = false)
+    /** [assignment]:派活的代理给的要求,要照做;其余代理消息([fromAgent])只是材料。两种都不算用户的话。 */
+    data class UserSteer(val messageId: String, val text: String, val currentTaskOnly: Boolean = false, val fromAgent: Boolean = false,
+        val assignment: Boolean = false)
 
     internal interface Handler {
         suspend fun answer(text: String, askId: String?): Boolean
@@ -81,9 +83,9 @@ class RunInbox {
         agentMessage(id, text)
     }
 
-    internal fun agentMessage(messageId: String, text: String): InputReceipt = synchronized(lock) {
+    internal fun agentMessage(messageId: String, text: String, assignment: Boolean = false): InputReceipt = synchronized(lock) {
         if (closed || stopRequested) InputReceipt.Closed
-        else enqueue(UserSteer(messageId, text, currentTaskOnly = true, fromAgent = true))
+        else enqueue(UserSteer(messageId, text, currentTaskOnly = true, fromAgent = true, assignment = assignment))
     }
 
     suspend fun send(input: RunInput): InputReceipt = when (input) {

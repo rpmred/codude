@@ -63,7 +63,9 @@ class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
             it[3] as Long, it[4] == 1L, it[5] as String, it[6] as String)
     }
 
-    override fun post(id: String, post: Post): Long = db.tx {
+    override fun post(id: String, post: Post): Long = append(id, post, limited = true)
+
+    private fun append(id: String, post: Post, limited: Boolean): Long = db.tx {
         require(post.body.isNotBlank() && post.body.length <= 16000 && post.requestId.isNotBlank())
         val author = active(id, post.author)
         require(post.channel.isEmpty() || post.channel in author.spec.channels || author.spec.role == MemberRole.coordinator)
@@ -72,13 +74,13 @@ class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
         if (previous != null) return@tx previous.single() as Long
         val recent = db.query("SELECT count(*) FROM messages WHERE swarm=? AND at>strftime('%s','now')-60",
             listOf(id)).rows.single().single() as Long
-        check(recent < 60) { "post rate exceeded" }
+        check(!limited || recent < 60) { "post rate exceeded" }
         db.exec("UPDATE swarms SET head=head+1 WHERE id=?", listOf(id))
         val seq = db.query("SELECT head FROM swarms WHERE id=?", listOf(id)).rows.single().single() as Long
         db.exec("INSERT INTO messages(swarm,seq,author,request_id,post) VALUES(?,?,?,?,?)",
             listOf(id, seq, post.author, post.requestId, Json.encodeToString(post)))
         for (target in post.targets(members(id))) {
-            db.exec("""UPDATE members SET nudged=?, phase=CASE WHEN phase='idle' OR (phase='stuck' AND ?=1) THEN 'queued' ELSE phase END
+            db.exec("""UPDATE members SET nudged=?, phase=CASE WHEN phase='idle' OR (phase IN ('stuck','error') AND ?=1) THEN 'queued' ELSE phase END
                 WHERE swarm=? AND name=? AND stopped=0""", listOf(seq, if (author.spec.role == MemberRole.coordinator) 1 else 0, id, target))
         }
         val phase = when (post.kind) {
@@ -123,7 +125,7 @@ class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
                 WHERE swarm=? AND name=?""", listOf(id, member))
         } else {
             db.exec("UPDATE members SET desired=?,phase=? WHERE swarm=? AND name=?",
-                listOf(model, if (current.phase == MemberPhase.quota) "queued" else current.phase.name, id, member))
+                listOf(model, if (current.phase in setOf(MemberPhase.quota, MemberPhase.error)) "queued" else current.phase.name, id, member))
         }
         Unit
     }
@@ -153,7 +155,8 @@ class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
     internal fun complete(id: String, name: String, turn: String, through: Long?, result: WorkerTurn) = db.tx {
         if (through != null) acknowledge(id, name, through)
         val kind = if (result.text.isBlank()) PostKind.error else result.kind
-        post(id, Post(name, turn, kind, result.text.ifBlank { "empty result" }))
+        // Finished work is already paid for and bounded by the token budget. The rate limit is only for extra posts.
+        append(id, Post(name, turn, kind, result.text.ifBlank { "empty result" }), limited = false)
         finish(id, name, turn, result.input, result.output, result.model)
     }
 
@@ -172,14 +175,25 @@ class SqliteSwarmStore(private val db: SqlDb, val node: String) : SwarmStore {
         true
     }
 
-    fun finish(id: String, name: String, turn: String, input: Long, output: Long, model: String) = db.tx {
+    /** Once per turn. Returns false if this turn was already counted. */
+    private fun spend(id: String, name: String, turn: String, input: Long, output: Long): Boolean {
         require(input >= 0 && output >= 0 && turn.isNotBlank())
         val key = listOf(id, name, turn)
-        if (db.query("SELECT 1 FROM usage WHERE swarm=? AND name=? AND turn_id=?", key).rows.isNotEmpty()) return@tx
-        val member = members(id).single { it.spec.name == name }
-        require(member.phase == MemberPhase.working || member.phase in setOf(MemberPhase.stuck, MemberPhase.error, MemberPhase.quota))
+        if (db.query("SELECT 1 FROM usage WHERE swarm=? AND name=? AND turn_id=?", key).rows.isNotEmpty()) return false
         db.exec("INSERT INTO usage VALUES(?,?,?,?,?)", key + listOf(input, output))
         db.exec("UPDATE swarms SET used=used+? WHERE id=?", listOf(Math.addExact(input, output), id))
+        return true
+    }
+
+    /** Count a turn that ended without a result, such as one stopped halfway. */
+    internal fun charge(id: String, name: String, turn: String, meter: TurnMeter) {
+        if (meter.input + meter.output > 0) db.tx { spend(id, name, turn, meter.input, meter.output) }
+    }
+
+    fun finish(id: String, name: String, turn: String, input: Long, output: Long, model: String) = db.tx {
+        if (!spend(id, name, turn, input, output)) return@tx
+        val member = members(id).single { it.spec.name == name }
+        require(member.phase == MemberPhase.working || member.phase in setOf(MemberPhase.stuck, MemberPhase.error, MemberPhase.quota))
         db.exec("UPDATE members SET applied=?,phase=? WHERE swarm=? AND name=?",
             listOf(model, if (member.stopped) "stopped" else member.phase.name, id, name))
         if (!member.stopped) park(id, name)

@@ -204,7 +204,7 @@ func apply(ctx context.Context, tx pgx.Tx, node string, q request) (reply, error
 			}
 			tag, err := tx.Exec(ctx, `UPDATE members SET desired_state=CASE WHEN $3 THEN 'stop' ELSE desired_state END,
     desired_model=CASE WHEN $3 THEN desired_model ELSE $4 END,
-    phase=CASE WHEN $3 AND phase!='working' THEN 'stopped' WHEN NOT $3 AND phase='quota' THEN 'queued' ELSE phase END
+    phase=CASE WHEN $3 AND phase!='working' THEN 'stopped' WHEN NOT $3 AND phase IN ('quota','error') THEN 'queued' ELSE phase END
     WHERE swarm_id=$1 AND name=$2 AND desired_state='active'`, id, q.Member, q.Stop, q.Model)
 			if err != nil {
 				return nil, err
@@ -293,7 +293,8 @@ func post(ctx context.Context, tx pgx.Tx, q request, leader string, head int64) 
 	if err = tx.QueryRow(ctx, "SELECT count(*) FROM messages WHERE swarm_id=$1 AND at>clock_timestamp()-interval '1 minute'", q.Swarm).Scan(&count); err != nil {
 		return nil, err
 	}
-	if count >= 60 {
+	// A saved turn is already paid for and bounded by the token budget. Only extra posts are limited.
+	if count >= 60 && q.Op != "save" {
 		return nil, conflict
 	}
 	seq := head + 1
@@ -311,7 +312,7 @@ func post(ctx context.Context, tx pgx.Tx, q request, leader string, head int64) 
 		tokens = append(tokens, match[2])
 	}
 	for _, token := range tokens {
-		_, err = tx.Exec(ctx, `UPDATE members SET last_nudged=$3,phase=CASE WHEN phase='idle' OR (phase='stuck' AND $5) THEN 'queued' ELSE phase END
+		_, err = tx.Exec(ctx, `UPDATE members SET last_nudged=$3,phase=CASE WHEN phase='idle' OR (phase IN ('stuck','error') AND $5) THEN 'queued' ELSE phase END
    WHERE swarm_id=$1 AND name!=$2 AND desired_state='active' AND
    ($4='all' OR name=$4 OR (left($4,1)='#' AND channels ? substr($4,2)) OR
     (starts_with(name,$4) AND NOT EXISTS(SELECT 1 FROM members WHERE swarm_id=$1 AND name=$4)))`, q.Swarm, q.Actor, seq, token, q.Actor == leader)

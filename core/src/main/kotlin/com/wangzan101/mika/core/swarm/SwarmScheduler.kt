@@ -1,11 +1,26 @@
 package com.wangzan101.mika.core.swarm
 
 import com.wangzan101.mika.core.agents.AgentSlots
-import com.wangzan101.mika.core.screen.observation.Untrusted
 import kotlinx.coroutines.*
 import java.util.UUID
 
 data class WorkerTurn(val text: String, val model: String, val input: Long, val output: Long, val kind: PostKind = PostKind.fyi)
+
+/** Tokens a turn has spent so far. Survives a stop or failure, when no [WorkerTurn] is returned. */
+class TurnMeter {
+    @Volatile var model = ""
+        private set
+    @Volatile var input = 0L
+        private set
+    @Volatile var output = 0L
+        private set
+
+    fun add(model: String, input: Long, output: Long) {
+        this.model = model
+        this.input += input
+        this.output += output
+    }
+}
 
 class SwarmScheduler(
     private val id: String,
@@ -13,7 +28,7 @@ class SwarmScheduler(
     private val scope: CoroutineScope,
     private val slots: AgentSlots = AgentSlots(Int.MAX_VALUE),
     private val changed: () -> Unit = {},
-    private val run: suspend (Member, List<String>) -> WorkerTurn,
+    private val run: suspend TurnMeter.(Member, List<Message>) -> WorkerTurn,
 ) {
     private val jobs = mutableMapOf<String, Job>()
 
@@ -31,20 +46,27 @@ class SwarmScheduler(
             val job = scope.launch(start = CoroutineStart.LAZY) {
                 slots.working {
                     if (!store.begin(id, name)) return@working
+                    val turn = UUID.randomUUID().toString()
+                    val meter = TurnMeter()
                     try {
                         changed()
                         val active = store.members(id).single { it.spec.name == name }
                         val messages = store.read(id, active.lastRead)
-                        val notes = messages.map { Untrusted.wrap(it.post.body, it.post.author) }
-                        val result = run(active, notes)
+                        val result = meter.run(active, messages)
                         ensureActive()
-                        store.complete(id, name, UUID.randomUUID().toString(), messages.lastOrNull()?.seq, result)
+                        store.complete(id, name, turn, messages.lastOrNull()?.seq, result)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
                         // A failed post transaction must not advance the cursor or cancel siblings.
                     } finally {
                         store.interrupt(id, name)
+                        try {
+                            // No-op when the turn was committed. A stopped turn still counts against the budget.
+                            store.charge(id, name, turn, meter)
+                        } catch (_: Exception) {
+                            // The same storage failure already lost the result. Siblings must keep running.
+                        }
                     }
                 }
             }

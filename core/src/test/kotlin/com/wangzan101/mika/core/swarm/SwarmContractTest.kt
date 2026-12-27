@@ -254,6 +254,14 @@ class SwarmContractTest {
         assertNotEquals("replacement", changed.appliedModel)
         store.control(id, "lead", "worker1", true)
         assertTrue(store.members(id).single { it.spec.name == "worker1" }.stopped)
+        fun phase(name: String) = store.members(id).single { it.spec.name == name }.phase
+        for (name in listOf("worker2", "worker3")) store.post(id, Post(name, "failed", PostKind.error, "request failed"))
+        store.post(id, Post("worker4", "nag", PostKind.fyi, "@worker2 wake up"))
+        assertEquals(MemberPhase.error, phase("worker2"))
+        store.post(id, Post("lead", "retry", PostKind.decision, "@worker2 try again"))
+        assertEquals(MemberPhase.queued, phase("worker2"))
+        store.control(id, "lead", "worker3", false, "replacement")
+        assertEquals(MemberPhase.queued, phase("worker3"))
         assertThrows(Exception::class.java) { store.add(id, "lead", listOf(workers[1])) }
         assertEquals(51, store.members(id).size)
     }

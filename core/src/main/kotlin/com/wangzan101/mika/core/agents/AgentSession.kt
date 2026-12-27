@@ -115,7 +115,7 @@ class AgentSession(
         val child = RunInbox()
         val guidance = listOf(profile.role, profile.instructions,
             if (format == "json") "Return a single JSON value." else "").filter { it.isNotBlank() }
-        if (guidance.isNotEmpty()) child.agentMessage("brief-$id", guidance.joinToString("\n"))
+        if (guidance.isNotEmpty()) child.agentMessage("brief-$id", guidance.joinToString("\n"), assignment = true)
         ledger.register(record, profile)
         inbox.expectAgent(id)
         val worker = Worker(child)
@@ -165,7 +165,7 @@ class AgentSession(
     fun message(id: String, text: String): Boolean {
         require(text.isNotBlank() && text.length <= 4000)
         val child = synchronized(live) { live[id] } ?: return false
-        return child.inbox.agentMessage(UUID.randomUUID().toString(), text) == InputReceipt.Accepted
+        return child.inbox.agentMessage(UUID.randomUUID().toString(), text, assignment = true) == InputReceipt.Accepted
     }
 
     fun stop(id: String) = ledger.controls.stop(owner, id)

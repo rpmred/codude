@@ -53,7 +53,7 @@ class ChildAgentRunner(
 
     fun message(parent: RunId, child: RunId, messageId: String, text: String): Boolean {
         require(messageId.isNotBlank() && text.isNotBlank())
-        return inbox(parent, child)?.agentMessage(messageId, text) == InputReceipt.Accepted
+        return inbox(parent, child)?.agentMessage(messageId, text, assignment = true) == InputReceipt.Accepted
     }
 
     fun cancelAll(parent: RunId) {
